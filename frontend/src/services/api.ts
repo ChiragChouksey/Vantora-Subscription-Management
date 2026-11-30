@@ -46,6 +46,7 @@ export const api = {
   resetPassword: (payload: any) => request('/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }),
   createStaff: (staffData: any) => request('/auth/staff', { method: 'POST', body: JSON.stringify(staffData) }),
   getUsers: (role?: string) => request(`/auth/users${role ? `?role=${role}` : ''}`),
+  updateUser: (id: string, data: any) => request(`/auth/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
   // Products
   getProducts: (params?: any) => {

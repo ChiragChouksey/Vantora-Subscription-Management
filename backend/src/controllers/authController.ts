@@ -474,3 +474,47 @@ export const listUsers = async (req: AuthenticatedRequest, res: Response): Promi
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// UPDATE USER PROFILE DETAILS (Admin only)
+export const updateUser = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    if (req.user?.role !== 'ADMIN') {
+      res.status(403).json({ success: false, message: 'Only an Admin can update user details.' });
+      return;
+    }
+
+    const id = String(req.params.id);
+    const { name, phone, companyName } = req.body || {};
+
+    if (name !== undefined && !String(name).trim()) {
+      res.status(400).json({ success: false, message: 'Name cannot be empty.' });
+      return;
+    }
+
+    const user = await prisma.user.update({
+      where: { id },
+      data: {
+        name: name !== undefined ? String(name).trim() : undefined,
+        phone: phone !== undefined ? (phone ? String(phone).trim() : null) : undefined,
+        companyName: companyName !== undefined ? (companyName ? String(companyName).trim() : null) : undefined,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        phone: true,
+        companyName: true,
+        createdAt: true,
+      },
+    });
+
+    res.json({ success: true, message: 'User updated successfully.', user });
+  } catch (error: any) {
+    if (error?.code === 'P2025') {
+      res.status(404).json({ success: false, message: 'User not found.' });
+      return;
+    }
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

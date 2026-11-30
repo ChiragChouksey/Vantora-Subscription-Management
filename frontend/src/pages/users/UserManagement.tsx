@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { User } from '../../types';
 import { useAuth } from '../../context/AuthContext';
-import { Users, UserPlus, Shield, UserCheck, Mail, Building, Phone, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Users, UserPlus, Shield, UserCheck, Mail, Building, Phone, CheckCircle2, AlertCircle, Pencil } from 'lucide-react';
 
 export const UserManagement: React.FC = () => {
   const { user } = useAuth();
@@ -19,6 +19,11 @@ export const UserManagement: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editCompany, setEditCompany] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -58,6 +63,37 @@ export const UserManagement: React.FC = () => {
       }
     } catch (err: any) {
       setError(err.message || 'Error creating staff account.');
+    }
+  };
+
+  const openEditUser = (u: User) => {
+    setEditingUser(u);
+    setEditName(u.name || '');
+    setEditPhone(u.phone || '');
+    setEditCompany(u.companyName || '');
+    setError(null);
+  };
+
+  const handleUpdateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUser) return;
+    setError(null);
+    setSavingEdit(true);
+    try {
+      const res = await api.updateUser(editingUser.id, {
+        name: editName,
+        phone: editPhone,
+        companyName: editCompany,
+      });
+      if (res.success) {
+        setMessage('User updated successfully.');
+        setEditingUser(null);
+        fetchUsers();
+      }
+    } catch (err: any) {
+      setError(err.message || 'Error updating user.');
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -109,6 +145,7 @@ export const UserManagement: React.FC = () => {
                 <th className="py-3 px-4 font-semibold">Company / Organization</th>
                 <th className="py-3 px-4 font-semibold">Contact Phone</th>
                 <th className="py-3 px-4 font-semibold">Registered On</th>
+                <th className="py-3 px-4 font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-slate-300">
@@ -140,6 +177,17 @@ export const UserManagement: React.FC = () => {
                     <td className="py-3.5 px-4 text-slate-400">{u.phone || '—'}</td>
                     <td className="py-3.5 px-4 text-slate-400">
                       {new Date(u.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      {isAdmin && (
+                        <button
+                          onClick={() => openEditUser(u)}
+                          className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );
@@ -226,6 +274,78 @@ export const UserManagement: React.FC = () => {
                   className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold"
                 >
                   Create Staff Account
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {editingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4">
+            <div>
+              <h3 className="text-base font-bold text-white">Edit User Details</h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                {editingUser.email} • {editingUser.role}
+              </p>
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-red-950/60 border border-red-800/60 text-red-300 text-xs flex items-center space-x-2">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleUpdateUser} className="space-y-4 text-xs">
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Phone</label>
+                <input
+                  type="text"
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  placeholder="+91..."
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Company Name</label>
+                <input
+                  type="text"
+                  value={editCompany}
+                  onChange={(e) => setEditCompany(e.target.value)}
+                  placeholder="Company / Organization"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                />
+              </div>
+
+              <div className="flex justify-end space-x-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold"
+                >
+                  {savingEdit ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>

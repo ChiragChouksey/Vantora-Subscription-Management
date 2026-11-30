@@ -7,6 +7,7 @@ import {
   resetPassword,
   createStaff,
   listUsers,
+  updateUser,
 } from '../controllers/authController.js';
 import { authenticate, requireAdmin, requireStaffOrAdmin } from '../middlewares/auth.js';
 
@@ -23,5 +24,6 @@ router.post('/staff', authenticate, requireAdmin, createStaff);
 
 // User listings (Staff/Admin)
 router.get('/users', authenticate, requireStaffOrAdmin, listUsers);
+router.put('/users/:id', authenticate, requireAdmin, updateUser);
 
 export default router;
