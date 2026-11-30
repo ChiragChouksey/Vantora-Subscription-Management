@@ -21,6 +21,10 @@ const HOST = '0.0.0.0';
 // Configurable CORS for Production (Vercel) & Localhost
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  ...(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   'http://localhost:5173',
   'http://localhost:3000',
 ].filter(Boolean) as string[];
