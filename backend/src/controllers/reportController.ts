@@ -54,24 +54,44 @@ export const getDashboardAnalytics = async (req: AuthenticatedRequest, res: Resp
     const totalRevenue = revenueAggregation._sum.amount || 0;
 
     // 5. Outstanding Payments (sum of unpaid/confirmed invoices)
-    const outstandingInvoices = await prisma.invoice.findMany({
+    const allOutstandingInvoices = await prisma.invoice.findMany({
       where: {
-        status: { in: ['DRAFT', 'CONFIRMED'] },
+        status: 'CONFIRMED',
       },
       select: {
+        id: true,
         totalAmount: true,
         dueDate: true,
       },
     });
 
+    const paymentsByInvoice = await prisma.payment.groupBy({
+      by: ['invoiceId'],
+      where: {
+        status: 'SUCCESS',
+      },
+      _sum: {
+        amount: true,
+      },
+    });
+
+    const paidByInvoice = new Map(
+      paymentsByInvoice.map((payment) => [
+        payment.invoiceId,
+        Number(payment._sum.amount || 0),
+      ])
+    );
+
     let outstandingAmount = 0;
     let overdueAmount = 0;
     let overdueCount = 0;
 
-    outstandingInvoices.forEach((inv) => {
-      outstandingAmount += inv.totalAmount;
-      if (new Date(inv.dueDate) < now) {
-        overdueAmount += inv.totalAmount;
+    allOutstandingInvoices.forEach((inv) => {
+      const paidAmount = paidByInvoice.get(inv.id) || 0;
+      const remaining = Math.max(Number(inv.totalAmount) - paidAmount, 0);
+      outstandingAmount += remaining;
+      if (new Date(inv.dueDate) < now && remaining > 0) {
+        overdueAmount += remaining;
         overdueCount++;
       }
     });

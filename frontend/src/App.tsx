@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from './context/AuthContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
@@ -20,10 +20,25 @@ import { UserManagement } from './pages/users/UserManagement';
 
 export const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
-  const [authView, setAuthView] = useState<'login' | 'register' | 'forgot-password' | 'reset-password'>('login');
+  const [authView, setAuthView] = useState<
+    'portal-select' | 'login' | 'customer-login' | 'staff-login' | 'admin-login' | 'register' | 'forgot-password' | 'reset-password'
+  >('portal-select');
   const [resetToken, setResetToken] = useState<string>('');
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('resetToken');
+    const view = params.get('authView');
+
+    if (token && view === 'reset-password') {
+      setResetToken(token);
+      setAuthView('reset-password');
+      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+  }, []);
 
   if (loading) {
     return (
@@ -35,6 +50,44 @@ export const AppContent: React.FC = () => {
 
   // Unauthenticated auth screens
   if (!user) {
+    if (authView === 'portal-select' || authView === 'login') {
+      return (
+        <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4">
+          <h1 className="text-3xl font-bold text-white mb-3">
+            Brightloop Software
+          </h1>
+
+          <p className="text-slate-400 mb-10">
+            Select your login portal
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full max-w-4xl">
+            {[
+              { role: 'CUSTOMER', title: 'Customer Portal', description: 'Manage subscriptions and invoices.', view: 'customer-login' },
+              { role: 'STAFF', title: 'Staff Portal', description: 'Access assigned business operations.', view: 'staff-login' },
+              { role: 'ADMIN', title: 'Admin Portal', description: 'Manage the Brightloop platform.', view: 'admin-login' }
+            ].map((item) => (
+              <button
+                key={item.role}
+                onClick={() => setAuthView(item.view as any)}
+                className="bg-slate-900 border border-slate-800 hover:border-purple-500 rounded-2xl p-7 text-left transition"
+              >
+                <h2 className="text-xl font-semibold text-white mb-3">
+                  {item.title}
+                </h2>
+                <p className="text-sm text-slate-400">
+                  {item.description}
+                </p>
+                <span className="text-purple-400 text-sm mt-6 block">
+                  Continue →
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     if (authView === 'register') {
       return <Register onNavigate={(v) => setAuthView(v as any)} />;
     }
@@ -51,7 +104,34 @@ export const AppContent: React.FC = () => {
     if (authView === 'reset-password') {
       return <ResetPassword token={resetToken} onNavigate={(v) => setAuthView(v as any)} />;
     }
-    return <Login onNavigate={(v) => setAuthView(v as any)} />;
+    if (authView === 'customer-login') {
+      return (
+        <Login
+          portal="CUSTOMER"
+          onNavigate={(v) => setAuthView(v as any)}
+        />
+      );
+    }
+
+    if (authView === 'staff-login') {
+      return (
+        <Login
+          portal="STAFF"
+          onNavigate={(v) => setAuthView(v as any)}
+        />
+      );
+    }
+
+    if (authView === 'admin-login') {
+      return (
+        <Login
+          portal="ADMIN"
+          onNavigate={(v) => setAuthView(v as any)}
+        />
+      );
+    }
+
+    return null;
   }
 
   // Default customer to their portal

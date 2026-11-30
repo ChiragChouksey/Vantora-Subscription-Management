@@ -5,38 +5,80 @@ import prisma from '../config/prisma.js';
 import { generateToken } from '../config/jwt.js';
 import { AuthenticatedRequest } from '../middlewares/auth.js';
 import { validatePassword, validateEmail } from '../utils/validation.js';
+import transporter, { isEmailServiceConfigured } from '../config/email.js';
 
 export const register = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
-    const { name, email, password, phone, companyName } = req.body;
+    const { name, username, email, password, phone, companyName } = req.body;
 
-    if (!name || !email || !password) {
-      res.status(400).json({ success: false, message: 'Name, email and password are required.' });
+    if (!name || !username || !email || !password) {
+      res.status(400).json({
+        success: false,
+        message: 'Name, username, email and password are required.',
+      });
       return;
     }
 
-    if (!validateEmail(email)) {
-      res.status(400).json({ success: false, message: 'Invalid email format.' });
+    const normalizedUsername = String(username).trim().toLowerCase();
+    const normalizedEmail = String(email).trim().toLowerCase();
+
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(normalizedUsername)) {
+      res.status(400).json({
+        success: false,
+        message: 'Username must be 3-20 characters and contain only letters, numbers and underscores.',
+      });
+      return;
+    }
+
+    if (!validateEmail(normalizedEmail)) {
+      res.status(400).json({
+        success: false,
+        message: 'Invalid email format.',
+      });
       return;
     }
 
     const passwordCheck = validatePassword(password);
+
     if (!passwordCheck.valid) {
-      res.status(400).json({ success: false, message: passwordCheck.reason });
+      res.status(400).json({
+        success: false,
+        message: passwordCheck.reason,
+      });
       return;
     }
 
-    const existingUser = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-    if (existingUser) {
-      res.status(409).json({ success: false, message: 'An account with this email already exists.' });
+    const existingEmail = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+    });
+
+    if (existingEmail) {
+      res.status(409).json({
+        success: false,
+        message: 'An account with this email already exists.',
+      });
+      return;
+    }
+
+    const existingUsername = await prisma.user.findUnique({
+      where: { username: normalizedUsername },
+    });
+
+    if (existingUsername) {
+      res.status(409).json({
+        success: false,
+        message: 'This username is already taken.',
+      });
       return;
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
+
     const user = await prisma.user.create({
       data: {
         name,
-        email: email.toLowerCase(),
+        username: normalizedUsername,
+        email: normalizedEmail,
         passwordHash,
         role: 'CUSTOMER',
         phone,
@@ -58,6 +100,7 @@ export const register = async (req: AuthenticatedRequest, res: Response): Promis
       user: {
         id: user.id,
         name: user.name,
+        username: user.username,
         email: user.email,
         role: user.role,
         companyName: user.companyName,
@@ -65,31 +108,74 @@ export const register = async (req: AuthenticatedRequest, res: Response): Promis
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message || 'Error registering user.' });
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Error registering user.',
+    });
   }
 };
 
 export const login = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
-    const { email, password } = req.body;
 
-    if (!email || !password) {
-      res.status(400).json({ success: false, message: 'Email and password are required.' });
+    const { email, username, identifier, password, portal } = req.body;
+
+    const allowedPortals = ['CUSTOMER', 'STAFF', 'ADMIN'];
+
+    if (!allowedPortals.includes(portal)) {
+      res.status(400).json({
+        success: false,
+        message: 'Please select a valid login portal.',
+      });
       return;
     }
 
-    const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+    const loginIdentifier = String(identifier || email || username || '')
+      .trim()
+      .toLowerCase();
+
+    if (!loginIdentifier || !password) {
+      res.status(400).json({
+        success: false,
+        message: 'Username/email and password are required.',
+      });
+      return;
+    }
+
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: loginIdentifier },
+          { username: loginIdentifier },
+        ],
+      },
+    });
+
     if (!user) {
-      res.status(401).json({ success: false, message: 'Invalid email or password.' });
+      res.status(401).json({
+        success: false,
+        message: 'Invalid username/email or password.',
+      });
       return;
     }
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
+
     if (!isMatch) {
-      res.status(401).json({ success: false, message: 'Invalid email or password.' });
+      res.status(401).json({
+        success: false,
+        message: 'Invalid username/email or password.',
+      });
       return;
     }
 
+    if (user.role !== portal) {
+      res.status(403).json({
+        success: false,
+        message: 'You are not authorized to access this portal.',
+      });
+      return;
+    }
     const token = generateToken({
       userId: user.id,
       email: user.email,
@@ -104,6 +190,7 @@ export const login = async (req: AuthenticatedRequest, res: Response): Promise<v
       user: {
         id: user.id,
         name: user.name,
+        username: user.username,
         email: user.email,
         role: user.role,
         companyName: user.companyName,
@@ -111,22 +198,31 @@ export const login = async (req: AuthenticatedRequest, res: Response): Promise<v
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message || 'Error logging in.' });
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Error logging in.',
+    });
   }
 };
 
 export const getMe = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
-    if (!req.user) {
-      res.status(401).json({ success: false, message: 'Not authenticated.' });
+    const userId = req.user?.userId;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: 'Authentication required.',
+      });
       return;
     }
 
     const user = await prisma.user.findUnique({
-      where: { id: req.user.userId },
+      where: { id: userId },
       select: {
         id: true,
         name: true,
+        username: true,
         email: true,
         role: true,
         companyName: true,
@@ -136,25 +232,32 @@ export const getMe = async (req: AuthenticatedRequest, res: Response): Promise<v
     });
 
     if (!user) {
-      res.status(404).json({ success: false, message: 'User not found.' });
+      res.status(404).json({
+        success: false,
+        message: 'User not found.',
+      });
       return;
     }
 
     res.json({ success: true, user });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Error fetching user.',
+    });
   }
 };
 
 export const forgotPassword = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
-    const { email } = req.body;
-    if (!email) {
+    const normalizedEmail = String(req.body.email || '').trim().toLowerCase();
+
+    if (!normalizedEmail) {
       res.status(400).json({ success: false, message: 'Email is required.' });
       return;
     }
 
-    const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+    const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (!user) {
       // Security standard: don't reveal if email exists, return success message
       res.json({
@@ -172,12 +275,53 @@ export const forgotPassword = async (req: AuthenticatedRequest, res: Response): 
       data: { resetToken, resetExpiresAt },
     });
 
-    // In local hackathon environment, return the reset token for effortless direct testing
+    const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
+    const resetLink = `${frontendUrl}/?authView=reset-password&resetToken=${resetToken}`;
+
+    if (!isEmailServiceConfigured || !transporter) {
+      res.status(503).json({
+        success: false,
+        message: 'Email service is not configured. Please set SMTP credentials before requesting a password reset.',
+      });
+      return;
+    }
+
+    const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER;
+
+    if (!fromAddress) {
+      res.status(503).json({
+        success: false,
+        message: 'Email sender address is not configured.',
+      });
+      return;
+    }
+
+    try {
+      await transporter.sendMail({
+        from: fromAddress,
+        to: user.email,
+        subject: 'Reset your Brightloop password',
+        text: `Hello ${user.name || 'there'},\n\nWe received a request to reset your Brightloop password.\n\nOpen this link to choose a new password:\n${resetLink}\n\nThis link expires in 1 hour. If you did not request this, you can ignore this email.`,
+      });
+    } catch (emailError: any) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          resetToken: null,
+          resetExpiresAt: null,
+        },
+      });
+
+      res.status(502).json({
+        success: false,
+        message: 'Unable to dispatch the password reset email. Please try again later.',
+      });
+      return;
+    }
+
     res.json({
       success: true,
-      message: `Reset link dispatched to registered email: ${email}`,
-      resetToken, // for testing convenience
-      resetLink: `http://localhost:5173/reset-password?token=${resetToken}`,
+      message: 'If the email is registered, a password reset link has been dispatched.',
     });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

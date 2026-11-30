@@ -1,6 +1,6 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import planRoutes from './routes/planRoutes.js';
@@ -13,8 +13,6 @@ import discountRoutes from './routes/discountRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import { startBillingScheduler } from './jobs/billingScheduler.js';
-
-dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5050;
@@ -30,16 +28,17 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (curl, mobile, health checks)
       if (!origin) return callback(null, true);
-      if (
-        allowedOrigins.includes('*') ||
-        allowedOrigins.some((o) => origin.startsWith(o.replace(/\/$/, ''))) ||
-        process.env.NODE_ENV !== 'production'
-      ) {
+
+      const isAllowed = allowedOrigins.some(
+        (allowedOrigin) => origin === allowedOrigin.replace(/\/$/, '')
+      );
+
+      if (isAllowed) {
         return callback(null, true);
       }
-      return callback(null, true);
+
+      return callback(new Error('Not allowed by CORS'));
     },
     credentials: true,
   })
@@ -68,6 +67,47 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Basic in-memory rate limit for credential-sensitive auth endpoints
+const authAttempts = new Map<string, { count: number; resetAt: number }>();
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
+const AUTH_MAX_ATTEMPTS = Number(process.env.AUTH_RATE_LIMIT_MAX) || 20;
+
+app.use('/api/auth', (req, res, next) => {
+  const sensitivePaths = ['/login', '/register', '/forgot-password', '/reset-password'];
+  if (!sensitivePaths.includes(req.path)) {
+    next();
+    return;
+  }
+
+  const key = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+
+  if (authAttempts.size > 10000) {
+    for (const [attemptKey, attempt] of authAttempts) {
+      if (attempt.resetAt <= now) authAttempts.delete(attemptKey);
+    }
+  }
+
+  const record = authAttempts.get(key);
+
+  if (!record || record.resetAt <= now) {
+    authAttempts.set(key, { count: 1, resetAt: now + AUTH_WINDOW_MS });
+    next();
+    return;
+  }
+
+  if (record.count >= AUTH_MAX_ATTEMPTS) {
+    res.status(429).json({
+      success: false,
+      message: 'Too many authentication attempts. Please try again later.',
+    });
+    return;
+  }
+
+  record.count += 1;
+  next();
+});
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
@@ -86,7 +126,9 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   console.error('[Unhandled Server Error]:', err);
   res.status(500).json({
     success: false,
-    message: err.message || 'Internal Server Error',
+    message: process.env.NODE_ENV === 'production'
+      ? 'Internal Server Error'
+      : err.message || 'Internal Server Error',
   });
 });
 

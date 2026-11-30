@@ -9,6 +9,7 @@ interface RegisterProps {
 export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
   const { register } = useAuth();
   const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [phone, setPhone] = useState('');
@@ -35,11 +36,13 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
     try {
       await register({
         name,
+        username,
         email,
         password,
-        phone,
-        companyName,
+        phone: phone || undefined,
+        companyName: companyName || undefined,
       });
+      onNavigate('customer-login');
     } catch (err: any) {
       setError(err.message || 'Registration failed.');
     } finally {
@@ -91,6 +94,25 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
               </div>
             </div>
 
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
+                Username
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={20}
+                  pattern="[a-zA-Z0-9_]+"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="chirag_test26"
+                  className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"
+                />
+              </div>
+            </div>
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
                 Work Email (Unique Identity)

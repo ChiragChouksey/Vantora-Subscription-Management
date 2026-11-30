@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, Role } from '../types';
+import { User } from '../types';
 import { api, setAuthToken, removeAuthToken, getAuthToken } from '../services/api';
 
 interface AuthContextType {
@@ -9,7 +9,6 @@ interface AuthContextType {
   login: (credentials: any) => Promise<void>;
   register: (userData: any) => Promise<void>;
   logout: () => void;
-  switchDemoRole: (role: Role) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -69,21 +68,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
-  const switchDemoRole = async (targetRole: Role) => {
-    let email = 'admin@brightloop.io';
-    let password = 'Admin@Brightloop123';
-
-    if (targetRole === 'STAFF') {
-      email = 'staff@brightloop.io';
-      password = 'Staff@Brightloop123';
-    } else if (targetRole === 'CUSTOMER') {
-      email = 'apex@enterprise.com';
-      password = 'Customer@Brightloop123';
-    }
-
-    await login({ email, password });
-  };
-
   return (
     <AuthContext.Provider
       value={{
@@ -93,7 +77,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         register,
         logout,
-        switchDemoRole,
       }}
     >
       {children}

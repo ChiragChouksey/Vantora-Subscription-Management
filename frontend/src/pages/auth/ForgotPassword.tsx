@@ -10,7 +10,6 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onNavigate }) =>
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [resetToken, setResetToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -22,9 +21,6 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onNavigate }) =>
       const res = await api.forgotPassword(email);
       if (res.success) {
         setMessage(res.message);
-        if (res.resetToken) {
-          setResetToken(res.resetToken);
-        }
       }
     } catch (err: any) {
       setError(err.message || 'Error processing password reset request.');
@@ -54,20 +50,6 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onNavigate }) =>
               </div>
               <h3 className="text-base font-semibold text-white">Reset Link Dispatched</h3>
               <p className="text-xs text-slate-400 leading-relaxed">{message}</p>
-
-              {resetToken && (
-                <div className="mt-4 p-3 rounded-xl bg-slate-950 border border-slate-800 text-left">
-                  <div className="text-[10px] uppercase font-bold text-slate-500 mb-1">
-                    Simulated Email Dispatch (Dev/Hackathon Helper):
-                  </div>
-                  <button
-                    onClick={() => onNavigate('reset-password', resetToken)}
-                    className="w-full py-2 px-3 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/50 text-xs font-semibold text-purple-200 transition"
-                  >
-                    Click to Open Password Reset Screen →
-                  </button>
-                </div>
-              )}
 
               <button
                 onClick={() => onNavigate('login')}

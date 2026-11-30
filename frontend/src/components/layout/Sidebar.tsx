@@ -24,7 +24,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab }) => {
-  const { user, logout, switchDemoRole } = useAuth();
+  const { user, logout } = useAuth();
 
   if (!user) return null;
 
@@ -35,28 +35,28 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab }) =
   const navItems = [
     ...(isAdmin || isStaff
       ? [
-          { id: 'dashboard', label: 'Executive Dashboard', icon: LayoutDashboard },
-          { id: 'products', label: 'Products & Variants', icon: Package },
-          { id: 'plans', label: 'Subscription Plans', icon: Layers },
-          { id: 'quotations', label: 'Quotations & Templates', icon: FileSpreadsheet },
-          { id: 'subscriptions', label: 'Subscription Lifecycle', icon: Repeat },
-          { id: 'invoices', label: 'Invoices & Billing', icon: Receipt },
-          ...(isAdmin
-            ? [
-                { id: 'taxes-discounts', label: 'Taxes & Discounts', icon: Percent },
-                { id: 'payments', label: 'Payment Records', icon: CreditCard },
-                { id: 'reports', label: 'Financial Analytics', icon: BarChart3 },
-                { id: 'users', label: 'Team & Staff Mgmt', icon: Users },
-              ]
-            : [
-                { id: 'payments', label: 'Payment Records', icon: CreditCard },
-              ]),
-        ]
+        { id: 'dashboard', label: 'Executive Dashboard', icon: LayoutDashboard },
+        { id: 'products', label: 'Products & Variants', icon: Package },
+        { id: 'plans', label: 'Subscription Plans', icon: Layers },
+        { id: 'quotations', label: 'Quotations & Templates', icon: FileSpreadsheet },
+        { id: 'subscriptions', label: 'Subscription Lifecycle', icon: Repeat },
+        { id: 'invoices', label: 'Invoices & Billing', icon: Receipt },
+        ...(isAdmin
+          ? [
+            { id: 'taxes-discounts', label: 'Taxes & Discounts', icon: Percent },
+            { id: 'payments', label: 'Payment Records', icon: CreditCard },
+            { id: 'reports', label: 'Financial Analytics', icon: BarChart3 },
+            { id: 'users', label: 'Team & Staff Mgmt', icon: Users },
+          ]
+          : [
+            { id: 'payments', label: 'Payment Records', icon: CreditCard },
+          ]),
+      ]
       : [
-          { id: 'customer-portal', label: 'My Subscriptions', icon: Repeat },
-          { id: 'customer-invoices', label: 'My Invoices & Receipts', icon: Receipt },
-          { id: 'customer-profile', label: 'My Company Profile', icon: UserIcon },
-        ]),
+        { id: 'customer-portal', label: 'My Subscriptions', icon: Repeat },
+        { id: 'customer-invoices', label: 'My Invoices & Receipts', icon: Receipt },
+        { id: 'customer-profile', label: 'My Company Profile', icon: UserIcon },
+      ]),
   ];
 
   return (
@@ -76,40 +76,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab }) =
             <p className="text-xs text-slate-400">Subscription Engine</p>
           </div>
         </div>
-
-        {/* Demo Switcher Quick Pill */}
-        <div className="mt-4 pt-3 border-t border-slate-800/50">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
-            Switch Demo Role (Judge Sandbox)
-          </div>
-          <div className="grid grid-cols-3 gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800 text-[11px]">
-            <button
-              onClick={() => switchDemoRole('ADMIN')}
-              className={`py-1 rounded font-medium transition ${
-                isAdmin ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Admin
-            </button>
-            <button
-              onClick={() => switchDemoRole('STAFF')}
-              className={`py-1 rounded font-medium transition ${
-                isStaff ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Staff
-            </button>
-            <button
-              onClick={() => switchDemoRole('CUSTOMER')}
-              className={`py-1 rounded font-medium transition ${
-                isCustomer ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Client
-            </button>
-          </div>
-        </div>
       </div>
+
 
       {/* Navigation List */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
@@ -123,11 +91,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab }) =
             <button
               key={item.id}
               onClick={() => setCurrentTab(item.id)}
-              className={`w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                isActive
-                  ? 'bg-gradient-to-r from-purple-600/30 to-indigo-600/20 text-white border border-purple-500/30 shadow-md shadow-purple-950/40'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
-              }`}
+              className={`w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${isActive
+                ? 'bg-gradient-to-r from-purple-600/30 to-indigo-600/20 text-white border border-purple-500/30 shadow-md shadow-purple-950/40'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+                }`}
             >
               <Icon className={`h-4 w-4 ${isActive ? 'text-purple-400' : 'text-slate-400'}`} />
               <span>{item.label}</span>
@@ -147,13 +114,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab }) =
               <p className="text-sm font-semibold text-slate-200 truncate">{user.name}</p>
               <div className="flex items-center space-x-1.5">
                 <span
-                  className={`inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-md font-semibold tracking-wide uppercase ${
-                    isAdmin
-                      ? 'bg-purple-950/80 text-purple-300 border border-purple-800/50'
-                      : isStaff
+                  className={`inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-md font-semibold tracking-wide uppercase ${isAdmin
+                    ? 'bg-purple-950/80 text-purple-300 border border-purple-800/50'
+                    : isStaff
                       ? 'bg-indigo-950/80 text-indigo-300 border border-indigo-800/50'
                       : 'bg-cyan-950/80 text-cyan-300 border border-cyan-800/50'
-                  }`}
+                    }`}
                 >
                   {isAdmin && <Shield className="w-2.5 h-2.5 mr-1 text-purple-400" />}
                   {isStaff && <UserCheck className="w-2.5 h-2.5 mr-1 text-indigo-400" />}

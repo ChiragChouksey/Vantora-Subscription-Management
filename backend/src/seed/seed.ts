@@ -1,6 +1,14 @@
 import bcrypt from 'bcryptjs';
 import prisma from '../config/prisma.js';
 
+if (process.env.NODE_ENV === 'production') {
+  throw new Error('Seed script is disabled in production.');
+}
+
+if (process.env.NODE_ENV !== 'development') {
+  throw new Error('Seed script can only run in development.');
+}
+
 async function main() {
   console.log('🌱 Starting database seeding for Brightloop Subscription Management...');
 

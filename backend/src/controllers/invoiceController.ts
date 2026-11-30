@@ -1,6 +1,8 @@
 import { Response } from 'express';
 import prisma from '../config/prisma.js';
 import { AuthenticatedRequest } from '../middlewares/auth.js';
+import transporter, { isEmailServiceConfigured } from '../config/email';
+
 
 export const listInvoices = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
@@ -20,7 +22,7 @@ export const listInvoices = async (req: AuthenticatedRequest, res: Response): Pr
     }
 
     if (overdue === 'true') {
-      where.status = { in: ['DRAFT', 'CONFIRMED'] };
+      where.status = 'CONFIRMED';
       where.dueDate = { lt: new Date() };
     }
 
@@ -64,7 +66,15 @@ export const getInvoiceById = async (req: AuthenticatedRequest, res: Response): 
     const invoice = await prisma.invoice.findUnique({
       where: { id },
       include: {
-        customer: true,
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            companyName: true,
+            phone: true,
+          },
+        },
         subscription: {
           include: {
             plan: true,
@@ -134,12 +144,77 @@ export const sendInvoice = async (req: AuthenticatedRequest, res: Response): Pro
   try {
     const id = req.params.id as string;
 
+    const existingInvoice = await prisma.invoice.findUnique({
+      where: { id },
+      include: {
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            companyName: true,
+            phone: true,
+          },
+        },
+      },
+    });
+
+    if (!existingInvoice) {
+      res.status(404).json({ success: false, message: 'Invoice not found.' });
+      return;
+    }
+
+    if (req.user?.role === 'CUSTOMER' && existingInvoice.customerId !== req.user.userId) {
+      res.status(403).json({ success: false, message: 'Access denied to this invoice.' });
+      return;
+    }
+
+    if (!existingInvoice.customer?.email) {
+      res.status(400).json({ success: false, message: 'Customer email is missing for this invoice.' });
+      return;
+    }
+
+    if (!isEmailServiceConfigured || !transporter) {
+      res.status(503).json({
+        success: false,
+        message: 'Email service is not configured. Please set SMTP credentials before sending invoices.',
+      });
+      return;
+    }
+
+    const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER;
+
+    if (!fromAddress) {
+      res.status(503).json({
+        success: false,
+        message: 'Email sender address is not configured.',
+      });
+      return;
+    }
+
+    await transporter.sendMail({
+      from: fromAddress,
+      to: existingInvoice.customer.email,
+      subject: `Invoice ${existingInvoice.invoiceNumber} from Brightloop`,
+      text: `Hello ${existingInvoice.customer.name || 'there'},\n\nYour invoice ${existingInvoice.invoiceNumber} has been generated.\n\nPlease log in to Brightloop to view and pay your invoice.\n\nThank you,\nBrightloop Billing Team`,
+    });
+
     const invoice = await prisma.invoice.update({
       where: { id },
       data: {
         sentAt: new Date(),
       },
-      include: { customer: true },
+      include: {
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            companyName: true,
+            phone: true,
+          },
+        },
+      },
     });
 
     res.json({

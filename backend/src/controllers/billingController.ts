@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import crypto from 'crypto';
 import prisma from '../config/prisma.js';
 import { AuthenticatedRequest } from '../middlewares/auth.js';
 
@@ -139,8 +140,7 @@ export const runBillingEngine = async (): Promise<BillingRunResult> => {
 
       // Generate invoice transactionally and advance subscription nextBillingDate
       await prisma.$transaction(async (tx) => {
-        const invCount = await tx.invoice.count();
-        const invoiceNumber = `INV-${now.getFullYear()}-${String(invCount + 1).padStart(4, '0')}`;
+        const invoiceNumber = `INV-${now.getFullYear()}-${String(Date.now())}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
         const dueDate = new Date(sub.nextBillingDate);
         dueDate.setDate(dueDate.getDate() + 15); // Net 15 days due

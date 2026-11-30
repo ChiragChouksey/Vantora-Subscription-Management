@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import crypto from 'crypto';
 import prisma from '../config/prisma.js';
 import { AuthenticatedRequest } from '../middlewares/auth.js';
 
@@ -88,8 +89,7 @@ export const createQuotation = async (req: AuthenticatedRequest, res: Response):
     }
 
     // Generate unique Quotation number
-    const count = await prisma.quotation.count();
-    const quotationNumber = `QT-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
+    const quotationNumber = `QT-${new Date().getFullYear()}-${String(Date.now())}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
     // Validity date calculation
     const days = Number(validityDays || 30);
@@ -230,8 +230,7 @@ export const convertQuotationToSubscription = async (
       return;
     }
 
-    const subCount = await prisma.subscription.count();
-    const subscriptionNumber = `SUB-${new Date().getFullYear()}-${String(subCount + 1).padStart(4, '0')}`;
+    const subscriptionNumber = `SUB-${new Date().getFullYear()}-${String(Date.now())}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
     const startDate = new Date();
     const nextBillingDate = new Date();
@@ -303,8 +302,7 @@ export const convertQuotationToSubscription = async (
       });
 
       // 3. Immediately generate first invoice for the active subscription
-      const invCount = await tx.invoice.count();
-      const invoiceNumber = `INV-${new Date().getFullYear()}-${String(invCount + 1).padStart(4, '0')}`;
+      const invoiceNumber = `INV-${new Date().getFullYear()}-${String(Date.now())}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
       const dueDate = new Date();
       dueDate.setDate(dueDate.getDate() + 15);
 

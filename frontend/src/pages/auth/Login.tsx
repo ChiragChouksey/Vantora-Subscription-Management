@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Zap, Lock, Mail, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 
+type Portal = 'CUSTOMER' | 'STAFF' | 'ADMIN';
+
 interface LoginProps {
   onNavigate: (view: string) => void;
+  portal: Portal;
 }
 
-export const Login: React.FC<LoginProps> = ({ onNavigate }) => {
+export const Login: React.FC<LoginProps> = ({ onNavigate, portal }) => {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,7 +21,7 @@ export const Login: React.FC<LoginProps> = ({ onNavigate }) => {
     setError(null);
     setLoading(true);
     try {
-      await login({ email, password });
+      await login({ identifier: email, password, portal });
     } catch (err: any) {
       setError(err.message || 'Login failed. Please verify credentials.');
     } finally {
@@ -26,10 +29,6 @@ export const Login: React.FC<LoginProps> = ({ onNavigate }) => {
     }
   };
 
-  const autofill = (e: string, p: string) => {
-    setEmail(e);
-    setPassword(p);
-  };
 
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
@@ -51,7 +50,9 @@ export const Login: React.FC<LoginProps> = ({ onNavigate }) => {
 
         {/* Card */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-7 shadow-2xl backdrop-blur-xl">
-          <h2 className="text-lg font-semibold text-white mb-1">Sign in to your account</h2>
+          <h2 className="text-lg font-semibold text-white mb-1">
+            {portal === 'CUSTOMER' ? 'Customer Login' : portal === 'STAFF' ? 'Staff Login' : 'Admin Login'}
+          </h2>
           <p className="text-xs text-slate-400 mb-6">Enter your credentials to access the console</p>
 
           {error && (
@@ -64,16 +65,16 @@ export const Login: React.FC<LoginProps> = ({ onNavigate }) => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
-                Work Email
+                Email or Username
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
-                  type="email"
+                  type="text"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@brightloop.io"
+                  placeholder="Enter your email or username"
                   className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition"
                 />
               </div>
@@ -114,54 +115,23 @@ export const Login: React.FC<LoginProps> = ({ onNavigate }) => {
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
-
-          {/* Demo Login Quick Fills for Hackathon Testing */}
-          <div className="mt-6 pt-5 border-t border-slate-800/80">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2.5 text-center">
-              Quick Demo Personas (One-Click)
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => autofill('admin@brightloop.io', 'Admin@Brightloop123')}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-purple-900/40 hover:border-purple-500/80 text-[11px] text-slate-300 hover:text-white transition flex flex-col items-center"
-              >
-                <span className="font-semibold text-purple-400">Admin</span>
-                <span className="text-[10px] text-slate-500">Full System</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => autofill('staff@brightloop.io', 'Staff@Brightloop123')}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-indigo-900/40 hover:border-indigo-500/80 text-[11px] text-slate-300 hover:text-white transition flex flex-col items-center"
-              >
-                <span className="font-semibold text-indigo-400">Staff</span>
-                <span className="text-[10px] text-slate-500">Ops / Billing</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => autofill('apex@enterprise.com', 'Customer@Brightloop123')}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-cyan-900/40 hover:border-cyan-500/80 text-[11px] text-slate-300 hover:text-white transition flex flex-col items-center"
-              >
-                <span className="font-semibold text-cyan-400">Customer</span>
-                <span className="text-[10px] text-slate-500">Self-Service</span>
-              </button>
+          {/* Footer link to sign up */}
+          {portal === 'CUSTOMER' && (
+            <div className="text-center mt-6">
+              <p className="text-xs text-slate-400">
+                New customer organization?{' '}
+                <button
+                  onClick={() => onNavigate('register')}
+                  className="text-purple-400 hover:text-purple-300 font-semibold transition"
+                >
+                  Create customer account
+                </button>
+              </p>
             </div>
-          </div>
-        </div>
-
-        {/* Footer link to sign up */}
-        <div className="text-center mt-6">
-          <p className="text-xs text-slate-400">
-            New customer organization?{' '}
-            <button
-              onClick={() => onNavigate('register')}
-              className="text-purple-400 hover:text-purple-300 font-semibold transition"
-            >
-              Create customer account
-            </button>
-          </p>
-        </div>
+          )
+        }
       </div>
     </div>
+  </div>
   );
 };

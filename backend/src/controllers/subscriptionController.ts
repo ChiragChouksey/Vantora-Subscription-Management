@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import crypto from 'crypto';
 import prisma from '../config/prisma.js';
 import { AuthenticatedRequest } from '../middlewares/auth.js';
 
@@ -15,7 +16,11 @@ export const listSubscriptions = async (req: AuthenticatedRequest, res: Response
       where.customerId = String(customerId);
     }
 
-    if (status) {
+    if (
+      status &&
+      String(status).toLowerCase() !== 'undefined' &&
+      String(status).toLowerCase() !== 'null'
+    ) {
       where.status = String(status).toUpperCase();
     }
 
@@ -91,12 +96,18 @@ export const createSubscription = async (req: AuthenticatedRequest, res: Respons
       paymentTerms,
       quantity,
       discountCode,
-      status: initialStatus,
+      status,
+      initialStatus,
     } = req.body;
 
     const targetCustomerId = req.user?.role === 'CUSTOMER' ? req.user.userId : customerId;
     if (!targetCustomerId || !planId) {
       res.status(400).json({ success: false, message: 'Customer ID and Plan ID are required.' });
+      return;
+    }
+
+    if (!['ADMIN', 'STAFF', 'CUSTOMER'].includes(req.user?.role || '')) {
+      res.status(403).json({ success: false, message: 'You are not allowed to create subscriptions.' });
       return;
     }
 
@@ -110,10 +121,17 @@ export const createSubscription = async (req: AuthenticatedRequest, res: Respons
       return;
     }
 
-    const subCount = await prisma.subscription.count();
-    const subscriptionNumber = `SUB-${new Date().getFullYear()}-${String(subCount + 1).padStart(4, '0')}`;
+    const subscriptionNumber = `SUB-${new Date().getFullYear()}-${String(Date.now())}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
-    const effectiveQty = Number(quantity || plan.minQuantity || 1);
+    const effectiveQty = Number(quantity ?? plan.minQuantity ?? 1);
+
+    if (!Number.isInteger(effectiveQty) || effectiveQty < plan.minQuantity) {
+      res.status(400).json({
+        success: false,
+        message: `Quantity must be a whole number and at least ${plan.minQuantity}.`,
+      });
+      return;
+    }
     const unitPrice = plan.price;
     const subtotal = effectiveQty * unitPrice;
     const taxRate = 18; // 18% GST
@@ -134,6 +152,21 @@ export const createSubscription = async (req: AuthenticatedRequest, res: Respons
     const totalAmount = Math.max(0, subtotal + taxAmount - discountAmount);
     const start = startDate ? new Date(startDate) : new Date();
 
+    if (Number.isNaN(start.getTime())) {
+      res.status(400).json({ success: false, message: 'Invalid start date.' });
+      return;
+    }
+
+    if (expiryDate && Number.isNaN(new Date(expiryDate).getTime())) {
+      res.status(400).json({ success: false, message: 'Invalid expiry date.' });
+      return;
+    }
+
+    if (expiryDate && new Date(expiryDate) <= start) {
+      res.status(400).json({ success: false, message: 'Expiry date must be after start date.' });
+      return;
+    }
+
     const nextBillingDate = new Date(start);
     if (plan.billingInterval === 'DAILY') nextBillingDate.setDate(nextBillingDate.getDate() + 1);
     else if (plan.billingInterval === 'WEEKLY') nextBillingDate.setDate(nextBillingDate.getDate() + 7);
@@ -144,7 +177,17 @@ export const createSubscription = async (req: AuthenticatedRequest, res: Respons
       ? new Date(expiryDate)
       : new Date(new Date(start).setFullYear(start.getFullYear() + 1));
 
-    const statusToSet = initialStatus ? initialStatus.toUpperCase() : 'ACTIVE';
+    const requestedStatus = initialStatus || status;
+    const statusToSet = req.user?.role === 'CUSTOMER'
+      ? 'DRAFT'
+      : (requestedStatus ? String(requestedStatus).toUpperCase() : 'ACTIVE');
+
+    const allowedStatuses = ['DRAFT', 'QUOTATION', 'CONFIRMED', 'ACTIVE', 'PAUSED', 'CLOSED'];
+
+    if (!allowedStatuses.includes(statusToSet)) {
+      res.status(400).json({ success: false, message: 'Invalid subscription status.' });
+      return;
+    }
 
     const subscription = await prisma.$transaction(async (tx) => {
       const sub = await tx.subscription.create({
@@ -192,8 +235,7 @@ export const createSubscription = async (req: AuthenticatedRequest, res: Respons
 
       // If active, generate initial invoice
       if (statusToSet === 'ACTIVE') {
-        const invCount = await tx.invoice.count();
-        const invoiceNumber = `INV-${new Date().getFullYear()}-${String(invCount + 1).padStart(4, '0')}`;
+        const invoiceNumber = `INV-${new Date().getFullYear()}-${String(Date.now())}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
         const dueDate = new Date();
         dueDate.setDate(dueDate.getDate() + 15);
 
@@ -253,12 +295,38 @@ export const updateSubscriptionStatus = async (
       return;
     }
 
+    const allowedStatuses = ['DRAFT', 'QUOTATION', 'CONFIRMED', 'ACTIVE', 'PAUSED', 'CLOSED'];
+
+    if (typeof status !== 'string' || !allowedStatuses.includes(status.toUpperCase())) {
+      res.status(400).json({ success: false, message: 'Invalid subscription status.' });
+      return;
+    }
+
     const newStatus = status.toUpperCase();
     const oldStatus = sub.status;
 
-    // Permissions check
-    if (req.user?.role === 'CUSTOMER') {
-      res.status(403).json({ success: false, message: 'Customers cannot change subscription status directly.' });
+    const allowedTransitions: Record<string, string[]> = {
+      DRAFT: ['QUOTATION', 'CONFIRMED', 'CLOSED'],
+      QUOTATION: ['CONFIRMED', 'DRAFT', 'CLOSED'],
+      CONFIRMED: ['ACTIVE', 'CLOSED'],
+      ACTIVE: ['CLOSED'],
+      PAUSED: ['ACTIVE', 'CLOSED'],
+      CLOSED: [],
+    };
+
+    if (!allowedTransitions[oldStatus]?.includes(newStatus)) {
+      res.status(400).json({
+        success: false,
+        message: `Cannot change subscription status from ${oldStatus} to ${newStatus}.`,
+      });
+      return;
+    }
+
+    if (!['ADMIN', 'STAFF'].includes(req.user?.role || '')) {
+      res.status(403).json({
+        success: false,
+        message: 'Only staff or admin can change subscription status.',
+      });
       return;
     }
 
@@ -298,6 +366,15 @@ export const pauseSubscription = async (req: AuthenticatedRequest, res: Response
 
     if (!sub) {
       res.status(404).json({ success: false, message: 'Subscription not found.' });
+      return;
+    }
+
+    // Customers can only pause their own subscriptions
+    if (req.user?.role === 'CUSTOMER' && sub.customerId !== req.user.userId) {
+      res.status(403).json({
+        success: false,
+        message: 'Access denied to this subscription.',
+      });
       return;
     }
 
@@ -348,6 +425,14 @@ export const resumeSubscription = async (req: AuthenticatedRequest, res: Respons
       return;
     }
 
+    if (req.user?.role === 'CUSTOMER' && sub.customerId !== req.user.userId) {
+      res.status(403).json({
+        success: false,
+        message: 'Access denied to this subscription.',
+      });
+      return;
+    }
+
     if (sub.status !== 'PAUSED') {
       res.status(400).json({ success: false, message: 'Subscription is not currently paused.' });
       return;
@@ -391,6 +476,13 @@ export const renewSubscription = async (req: AuthenticatedRequest, res: Response
       return;
     }
 
+    if (req.user?.role === 'CUSTOMER' && sub.customerId !== req.user.userId) {
+      res.status(403).json({
+        success: false,
+        message: 'Access denied to this subscription.',
+      });
+      return;
+    }
     if (!sub.plan.allowRenewal) {
       res.status(400).json({ success: false, message: 'This plan does not permit renewal.' });
       return;
@@ -401,8 +493,8 @@ export const renewSubscription = async (req: AuthenticatedRequest, res: Response
 
     if (sub.billingInterval === 'DAILY') newExpiry.setDate(newExpiry.getDate() + 30);
     else if (sub.billingInterval === 'WEEKLY') newExpiry.setDate(newExpiry.getDate() + 12 * 7);
-    else if (sub.billingInterval === 'YEARLY') newExpiry.setFullYear(newExpiry.getFullYear() + 1);
-    else newExpiry.setMonth(newExpiry.getMonth() + 12);
+    else if (sub.billingInterval === 'MONTHLY') newExpiry.setMonth(newExpiry.getMonth() + 12);
+    else newExpiry.setFullYear(newExpiry.getFullYear() + 1);
 
     const updated = await prisma.subscription.update({
       where: { id },
@@ -446,6 +538,13 @@ export const closeSubscriptionEarly = async (
       return;
     }
 
+    if (req.user?.role === 'CUSTOMER' && sub.customerId !== req.user.userId) {
+      res.status(403).json({
+        success: false,
+        message: 'Access denied to this subscription.',
+      });
+      return;
+    }
     if (!sub.plan.allowEarlyClosure && req.user?.role !== 'ADMIN') {
       res.status(400).json({
         success: false,

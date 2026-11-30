@@ -1,8 +1,8 @@
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
 
-const key_id = process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder123';
-const key_secret = process.env.RAZORPAY_KEY_SECRET || 'rzp_secret_placeholder456';
+const key_id = process.env.RAZORPAY_KEY_ID;
+const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
 export const isRazorpayConfigured = (): boolean => {
   return (
@@ -13,8 +13,8 @@ export const isRazorpayConfigured = (): boolean => {
 };
 
 export const razorpayInstance = new Razorpay({
-  key_id,
-  key_secret,
+  key_id: key_id || '',
+  key_secret: key_secret || '',
 });
 
 export const verifyRazorpaySignature = (
@@ -22,9 +22,12 @@ export const verifyRazorpaySignature = (
   paymentId: string,
   signature: string
 ): boolean => {
-  // If running in development with placeholder keys, allow verified test signature
-  if (!isRazorpayConfigured() && signature.startsWith('mock_sig_')) {
-    return true;
+  if (!isRazorpayConfigured() || !signature || !key_secret) {
+    return false;
+  }
+
+  if (!/^[a-f0-9]{64}$/i.test(signature)) {
+    return false;
   }
 
   const generatedSignature = crypto
@@ -32,5 +35,11 @@ export const verifyRazorpaySignature = (
     .update(`${orderId}|${paymentId}`)
     .digest('hex');
 
-  return generatedSignature === signature;
+  const expected = Buffer.from(generatedSignature, 'hex');
+  const received = Buffer.from(signature, 'hex');
+
+  return (
+    received.length === expected.length &&
+    crypto.timingSafeEqual(expected, received)
+  );
 };

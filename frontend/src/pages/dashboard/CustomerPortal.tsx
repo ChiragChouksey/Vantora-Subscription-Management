@@ -83,7 +83,7 @@ export const CustomerPortal: React.FC = () => {
         throw new Error(orderRes.message || 'Failed to initialize payment order');
       }
 
-      // Check if real Razorpay Checkout is loaded or mock fallback
+      // Check if real Razorpay Checkout is loaded
       if (typeof Razorpay !== 'undefined') {
         const options = {
           key: orderRes.keyId,
@@ -91,7 +91,7 @@ export const CustomerPortal: React.FC = () => {
           currency: 'INR',
           name: 'Brightloop Software',
           description: `Settlement for Invoice ${invoice.invoiceNumber}`,
-          order_id: orderRes.orderId.startsWith('order_mock_') ? undefined : orderRes.orderId,
+          order_id: orderRes.orderId,
           prefill: {
             name: orderRes.customer.name,
             email: orderRes.customer.email,
@@ -104,9 +104,9 @@ export const CustomerPortal: React.FC = () => {
             // 2. Verify signature on backend
             const verifyRes = await api.verifyRazorpayPayment({
               invoiceId: invoice.id,
-              razorpayOrderId: response.razorpay_order_id || orderRes.orderId,
-              razorpayPaymentId: response.razorpay_payment_id || `pay_mock_${Date.now()}`,
-              razorpaySignature: response.razorpay_signature || 'mock_sig_verified',
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
             });
 
             if (verifyRes.success) {
@@ -127,18 +127,7 @@ export const CustomerPortal: React.FC = () => {
         const rzp = new Razorpay(options);
         rzp.open();
       } else {
-        // Fallback simulated payment for local offline development
-        const verifyRes = await api.verifyRazorpayPayment({
-          invoiceId: invoice.id,
-          razorpayOrderId: orderRes.orderId,
-          razorpayPaymentId: `pay_mock_${Date.now()}`,
-          razorpaySignature: 'mock_sig_verified',
-        });
-
-        if (verifyRes.success) {
-          setActionMessage(`Verified Payment Recorded: Invoice ${invoice.invoiceNumber} settled.`);
-          fetchData();
-        }
+        setActionMessage('Razorpay checkout is not available in this browser. Please use a browser that supports secure payment checkout.');
         setPayingInvoiceId(null);
       }
     } catch (err: any) {
