@@ -132,11 +132,13 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   });
 });
 
-// Start Server
-app.listen(PORT, HOST, () => {
-  console.log(`🚀 Brightloop Backend API running at http://${HOST}:${PORT}`);
-  console.log(`📊 Health check: http://${HOST}:${PORT}/api/health`);
-  startBillingScheduler();
-});
+// Start Server (skipped on serverless platforms like Vercel)
+if (!process.env.VERCEL) {
+  app.listen(PORT, HOST, () => {
+    console.log(`🚀 Brightloop Backend API running at http://${HOST}:${PORT}`);
+    console.log(`📊 Health check: http://${HOST}:${PORT}/api/health`);
+    startBillingScheduler();
+  });
+}
 
 export default app;

@@ -1,0 +1,10 @@
+{
+  "buildCommand": "cp prisma/schema.postgresql.prisma prisma/schema.prisma && npm run build",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    }
+  ]
+}

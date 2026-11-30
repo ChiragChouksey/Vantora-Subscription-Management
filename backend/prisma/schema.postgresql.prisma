@@ -1,5 +1,5 @@
 // Prisma schema for Brightloop Subscription Management System
-// PRODUCTION CONFIGURATION FOR NEON POSTGRESQL
+// Compatible with both SQLite (for zero-setup instant local running) and PostgreSQL
 
 generator client {
   provider = "prisma-client-js"
@@ -13,6 +13,7 @@ datasource db {
 model User {
   id              String         @id @default(uuid())
   email           String         @unique
+  username        String?        @unique
   name            String
   passwordHash    String
   role            String         @default("CUSTOMER") // ADMIN, STAFF, CUSTOMER
