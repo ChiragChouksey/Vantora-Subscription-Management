@@ -65,7 +65,7 @@ app.use((req, res, next) => {
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'OK',
-    service: 'Brightloop Subscription Management API',
+    service: 'VANTORA Subscription Management API',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
   });
@@ -139,7 +139,7 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 // Start Server (skipped on serverless platforms like Vercel)
 if (!process.env.VERCEL) {
   app.listen(PORT, HOST, () => {
-    console.log(`🚀 Brightloop Backend API running at http://${HOST}:${PORT}`);
+    console.log(`🚀 VANTORA Backend API running at http://${HOST}:${PORT}`);
     console.log(`📊 Health check: http://${HOST}:${PORT}/api/health`);
     startBillingScheduler();
   });

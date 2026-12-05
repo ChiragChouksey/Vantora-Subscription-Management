@@ -300,8 +300,8 @@ export const forgotPassword = async (req: AuthenticatedRequest, res: Response): 
       await transporter.sendMail({
         from: fromAddress,
         to: user.email,
-        subject: 'Reset your Brightloop password',
-        text: `Hello ${user.name || 'there'},\n\nWe received a request to reset your Brightloop password.\n\nOpen this link to choose a new password:\n${resetLink}\n\nThis link expires in 1 hour. If you did not request this, you can ignore this email.`,
+        subject: 'Reset your VANTORA password',
+        text: `Hello ${user.name || 'there'},\n\nWe received a request to reset your VANTORA password.\n\nOpen this link to choose a new password:\n${resetLink}\n\nThis link expires in 1 hour. If you did not request this, you can ignore this email.`,
       });
     } catch (emailError: any) {
       await prisma.user.update({

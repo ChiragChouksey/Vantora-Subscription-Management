@@ -1,7 +1,7 @@
 {
-  "name": "brightloop-backend",
+  "name": "vantora-backend",
   "version": "1.0.0",
-  "description": "Backend API for Brightloop Subscription Management System",
+  "description": "Backend API for VANTORA Subscription Management, Billing and Revenue Intelligence",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",

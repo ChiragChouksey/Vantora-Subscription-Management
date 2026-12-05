@@ -10,7 +10,7 @@ if (process.env.NODE_ENV !== 'development') {
 }
 
 async function main() {
-  console.log('🌱 Starting database seeding for Brightloop Subscription Management...');
+  console.log('🌱 Starting database seeding for VANTORA Subscription Management...');
 
   // 1. Clean existing records in reverse dependency order
   await prisma.payment.deleteMany();
@@ -43,7 +43,7 @@ async function main() {
       passwordHash: adminPasswordHash,
       role: 'ADMIN',
       phone: '+91 98765 43210',
-      companyName: 'Brightloop Software Technologies',
+      companyName: 'VANTORA Software Technologies',
     },
   });
 
@@ -54,7 +54,7 @@ async function main() {
       passwordHash: staffPasswordHash,
       role: 'STAFF',
       phone: '+91 98765 43211',
-      companyName: 'Brightloop Operations',
+      companyName: 'VANTORA Operations',
     },
   });
 
@@ -152,12 +152,12 @@ async function main() {
   // 5. Create Products & Variants (with PDF requirement: Odoo Brand adds ₹560)
   const productCRM = await prisma.product.create({
     data: {
-      name: 'Brightloop CRM Enterprise',
+      name: 'VANTORA CRM Enterprise',
       type: 'SOFTWARE',
       salesPrice: 4999.0,
       costPrice: 1200.0,
       notes: 'Unified CRM, customer lifecycle tracking, and leads automation.',
-      brand: 'Brightloop',
+      brand: 'VANTORA',
       brandPriceAdjustment: 0,
       active: true,
       variants: {
@@ -172,7 +172,7 @@ async function main() {
   // Odoo Brand Product (PDF Example: Selecting Odoo brand adds 560 to price)
   const productOdoo = await prisma.product.create({
     data: {
-      name: 'Brightloop Odoo ERP Connector',
+      name: 'VANTORA Odoo ERP Connector',
       type: 'SOFTWARE',
       salesPrice: 6500.0,
       costPrice: 2000.0,
@@ -196,7 +196,7 @@ async function main() {
       salesPrice: 1499.0,
       costPrice: 350.0,
       notes: 'Omnichannel email, WhatsApp, and SMS triggered drip campaigns.',
-      brand: 'Brightloop',
+      brand: 'VANTORA',
       brandPriceAdjustment: 0,
       active: true,
     },
@@ -209,7 +209,7 @@ async function main() {
       salesPrice: 2999.0,
       costPrice: 800.0,
       notes: 'Guaranteed 15-minute response SLA with dedicated TAM.',
-      brand: 'Brightloop',
+      brand: 'VANTORA',
       brandPriceAdjustment: 0,
       active: true,
     },
@@ -351,7 +351,7 @@ async function main() {
         create: [
           {
             productId: productCRM.id,
-            description: 'Brightloop CRM Enterprise - Pro Edition',
+            description: 'VANTORA CRM Enterprise - Pro Edition',
             quantity: 1,
             unitPrice: 4999.0,
             taxRate: 18.0,
@@ -397,7 +397,7 @@ async function main() {
         create: [
           {
             productId: productOdoo.id,
-            description: 'Brightloop Odoo ERP Connector (Includes ₹560 Odoo brand fee)',
+            description: 'VANTORA Odoo ERP Connector (Includes ₹560 Odoo brand fee)',
             quantity: 1,
             unitPrice: 7060.0,
             taxRate: 18.0,
@@ -485,7 +485,7 @@ async function main() {
         create: [
           {
             productId: productCRM.id,
-            description: 'Brightloop CRM Enterprise - Pro Edition (Monthly Cycle)',
+            description: 'VANTORA CRM Enterprise - Pro Edition (Monthly Cycle)',
             quantity: 1,
             unitPrice: 4999.0,
             taxRate: 18.0,
@@ -533,7 +533,7 @@ async function main() {
         create: [
           {
             productId: productCRM.id,
-            description: 'Brightloop CRM Enterprise - Pro Edition (Current Period)',
+            description: 'VANTORA CRM Enterprise - Pro Edition (Current Period)',
             quantity: 1,
             unitPrice: 4999.0,
             taxRate: 18.0,
@@ -567,7 +567,7 @@ async function main() {
         create: [
           {
             productId: productOdoo.id,
-            description: 'Brightloop Odoo ERP Connector (Previous Cycle)',
+            description: 'VANTORA Odoo ERP Connector (Previous Cycle)',
             quantity: 1,
             unitPrice: 7060.0,
             taxRate: 18.0,

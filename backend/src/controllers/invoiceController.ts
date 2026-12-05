@@ -195,8 +195,8 @@ export const sendInvoice = async (req: AuthenticatedRequest, res: Response): Pro
     await transporter.sendMail({
       from: fromAddress,
       to: existingInvoice.customer.email,
-      subject: `Invoice ${existingInvoice.invoiceNumber} from Brightloop`,
-      text: `Hello ${existingInvoice.customer.name || 'there'},\n\nYour invoice ${existingInvoice.invoiceNumber} has been generated.\n\nPlease log in to Brightloop to view and pay your invoice.\n\nThank you,\nBrightloop Billing Team`,
+      subject: `Invoice ${existingInvoice.invoiceNumber} from VANTORA`,
+      text: `Hello ${existingInvoice.customer.name || 'there'},\n\nYour invoice ${existingInvoice.invoiceNumber} has been generated.\n\nPlease log in to VANTORA to view and pay your invoice.\n\nThank you,\nVANTORA Billing Team`,
     });
 
     const invoice = await prisma.invoice.update({

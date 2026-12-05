@@ -1,4 +1,4 @@
-// Prisma schema for Brightloop Subscription Management System
+// Prisma schema for VANTORA Subscription Management System
 // Compatible with both SQLite (for zero-setup instant local running) and PostgreSQL
 
 generator client {
@@ -40,7 +40,7 @@ model Product {
   salesPrice           Float
   costPrice            Float             @default(0)
   notes                String?
-  brand                String?           // e.g., "Odoo", "Brightloop", "Generic"
+  brand                String?           // e.g., "Odoo", "VANTORA", "Generic"
   brandPriceAdjustment Float             @default(0) // e.g., ₹560 for Odoo brand
   active               Boolean           @default(true)
   createdAt            DateTime          @default(now())
