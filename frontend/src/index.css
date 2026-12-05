@@ -5,44 +5,149 @@
 :root {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   color-scheme: light;
+
+  --tw-white: 58 51 42;
+  --tw-slate-50: 58 51 42;
+  --tw-slate-100: 74 65 50;
+  --tw-slate-200: 93 82 59;
+  --tw-slate-300: 119 105 74;
+  --tw-slate-400: 148 131 95;
+  --tw-slate-500: 179 161 131;
+  --tw-slate-600: 208 193 164;
+  --tw-slate-700: 228 217 196;
+  --tw-slate-800: 239 231 214;
+  --tw-slate-900: 247 241 229;
+  --tw-slate-950: 253 250 243;
+
+  --tw-purple-50: 247 249 238;
+  --tw-purple-100: 238 242 214;
+  --tw-purple-200: 223 230 180;
+  --tw-purple-300: 198 209 132;
+  --tw-purple-400: 169 188 86;
+  --tw-purple-500: 139 165 60;
+  --tw-purple-600: 127 159 58;
+  --tw-purple-700: 102 127 51;
+  --tw-purple-800: 83 102 42;
+  --tw-purple-900: 69 84 35;
+  --tw-purple-950: 43 49 16;
+
+  --tw-indigo-50: 238 250 247;
+  --tw-indigo-100: 216 242 234;
+  --tw-indigo-200: 178 228 214;
+  --tw-indigo-300: 127 205 184;
+  --tw-indigo-400: 79 179 157;
+  --tw-indigo-500: 58 156 133;
+  --tw-indigo-600: 47 138 117;
+  --tw-indigo-700: 37 109 93;
+  --tw-indigo-800: 29 87 75;
+  --tw-indigo-900: 25 71 65;
+  --tw-indigo-950: 15 47 40;
+
+  --tw-cyan-50: 253 247 236;
+  --tw-cyan-100: 250 236 210;
+  --tw-cyan-200: 243 215 166;
+  --tw-cyan-300: 233 188 111;
+  --tw-cyan-400: 217 158 66;
+  --tw-cyan-500: 201 130 42;
+  --tw-cyan-600: 169 102 34;
+  --tw-cyan-700: 135 78 29;
+  --tw-cyan-800: 109 63 26;
+  --tw-cyan-900: 90 53 23;
+  --tw-cyan-950: 58 33 13;
+
+  --tw-brand-50: 247 249 238;
+  --tw-brand-100: 238 242 214;
+  --tw-brand-200: 223 230 180;
+  --tw-brand-300: 198 209 132;
+  --tw-brand-400: 169 188 86;
+  --tw-brand-500: 139 165 60;
+  --tw-brand-600: 127 159 58;
+  --tw-brand-700: 102 127 51;
+  --tw-brand-800: 83 102 42;
+  --tw-brand-900: 69 84 35;
+  --tw-brand-950: 43 49 16;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --tw-white: 247 241 229;
+  --tw-slate-50: 248 241 227;
+  --tw-slate-100: 239 227 203;
+  --tw-slate-200: 221 206 176;
+  --tw-slate-300: 196 173 133;
+  --tw-slate-400: 166 143 99;
+  --tw-slate-500: 138 116 79;
+  --tw-slate-600: 107 90 64;
+  --tw-slate-700: 74 63 45;
+  --tw-slate-800: 52 43 32;
+  --tw-slate-900: 36 30 23;
+  --tw-slate-950: 22 18 14;
+
+  --tw-purple-50: 251 243 221;
+  --tw-purple-100: 247 236 200;
+  --tw-purple-200: 240 220 160;
+  --tw-purple-300: 231 200 115;
+  --tw-purple-400: 212 175 55;
+  --tw-purple-500: 201 162 39;
+  --tw-purple-600: 201 162 39;
+  --tw-purple-700: 231 200 115;
+  --tw-purple-800: 240 220 160;
+  --tw-purple-900: 247 236 200;
+  --tw-purple-950: 36 28 14;
+
+  --tw-indigo-50: 245 232 212;
+  --tw-indigo-100: 234 211 184;
+  --tw-indigo-200: 217 191 154;
+  --tw-indigo-300: 201 168 120;
+  --tw-indigo-400: 184 148 103;
+  --tw-indigo-500: 168 135 90;
+  --tw-indigo-600: 143 116 72;
+  --tw-indigo-700: 113 90 57;
+  --tw-indigo-800: 79 60 40;
+  --tw-indigo-900: 55 42 28;
+  --tw-indigo-950: 34 26 18;
+
+  --tw-cyan-50: 248 238 214;
+  --tw-cyan-100: 240 221 185;
+  --tw-cyan-200: 227 203 160;
+  --tw-cyan-300: 212 181 130;
+  --tw-cyan-400: 194 160 106;
+  --tw-cyan-500: 176 141 87;
+  --tw-cyan-600: 150 112 58;
+  --tw-cyan-700: 106 84 50;
+  --tw-cyan-800: 74 58 38;
+  --tw-cyan-900: 52 42 28;
+  --tw-cyan-950: 32 26 18;
+
+  --tw-brand-50: 251 243 221;
+  --tw-brand-100: 247 236 200;
+  --tw-brand-200: 240 220 160;
+  --tw-brand-300: 231 200 115;
+  --tw-brand-400: 212 175 55;
+  --tw-brand-500: 201 162 39;
+  --tw-brand-600: 201 162 39;
+  --tw-brand-700: 231 200 115;
+  --tw-brand-800: 240 220 160;
+  --tw-brand-900: 247 236 200;
+  --tw-brand-950: 36 28 14;
 }
 
 body {
-  background-color: #fdfaf3;
-  color: #3a332a;
+  background-color: rgb(var(--tw-slate-950) / 1);
+  color: rgb(var(--tw-slate-100) / 1);
   margin: 0;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom scrollbar for dark SaaS theme */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1eadb;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #d0c1a4;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #b3a183;
-}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgb(var(--tw-slate-900) / 1); }
+::-webkit-scrollbar-thumb { background: rgb(var(--tw-slate-500) / 1); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--tw-slate-400) / 1); }
 
 @media print {
-  body {
-    background: white !important;
-    color: black !important;
-  }
-  .no-print {
-    display: none !important;
-  }
-  .print-only {
-    display: block !important;
-  }
+  body { background: white !important; color: black !important; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
 }

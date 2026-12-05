@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { Play, CheckCircle2, AlertCircle, RefreshCw, Sparkles } from 'lucide-react';
+import { ThemeToggle } from '../ThemeToggle';
 
 interface HeaderProps {
   currentTab: string;
@@ -76,6 +77,7 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onRefresh }) => {
         </div>
 
         <div className="flex items-center space-x-3">
+          <ThemeToggle />
           {billingMessage && (
             <div className="flex items-center space-x-2 text-xs px-3 py-1.5 rounded-lg bg-purple-950/80 border border-purple-800/50 text-purple-200 animate-fade-in">
               <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />

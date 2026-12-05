@@ -1,5 +1,7 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2, CreditCard, FileText, LineChart, ShieldCheck, Sparkles, Users, Zap } from 'lucide-react';
+import { ThemeToggle } from '../../components/ThemeToggle';
+import { SceneBackground } from '../../components/SceneBackground';
 
 interface LandingProps {
   onGetStarted: () => void;
@@ -44,6 +46,7 @@ export const Landing: React.FC<LandingProps> = ({ onGetStarted, onSignIn }) => {
             <a href="#contact" className="hover:text-white">Contact</a>
           </nav>
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <button onClick={onSignIn} className="text-sm text-slate-300 hover:text-white">Sign In</button>
             <button onClick={onGetStarted} className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-semibold flex items-center gap-2">
               Get Started <ArrowRight className="w-4 h-4" />
@@ -55,6 +58,7 @@ export const Landing: React.FC<LandingProps> = ({ onGetStarted, onSignIn }) => {
       <main>
         <section className="relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(251,191,36,0.12),transparent_40%),radial-gradient(circle_at_80%_10%,rgba(148,163,184,0.10),transparent_35%)]" />
+          <SceneBackground />
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-200 text-xs mb-6">
