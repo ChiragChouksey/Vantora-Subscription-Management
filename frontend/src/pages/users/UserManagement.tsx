@@ -23,6 +23,7 @@ export const UserManagement: React.FC = () => {
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editCompany, setEditCompany] = useState('');
+  const [editStatus, setEditStatus] = useState<'ACTIVE' | 'INACTIVE'>('ACTIVE');
   const [savingEdit, setSavingEdit] = useState(false);
 
   const fetchUsers = async () => {
@@ -71,6 +72,7 @@ export const UserManagement: React.FC = () => {
     setEditName(u.name || '');
     setEditPhone(u.phone || '');
     setEditCompany(u.companyName || '');
+    setEditStatus(u.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE');
     setError(null);
   };
 
@@ -84,6 +86,7 @@ export const UserManagement: React.FC = () => {
         name: editName,
         phone: editPhone,
         companyName: editCompany,
+        status: editStatus,
       });
       if (res.success) {
         setMessage('User updated successfully.');
@@ -145,6 +148,7 @@ export const UserManagement: React.FC = () => {
                 <th className="py-3 px-4 font-semibold">Company / Organization</th>
                 <th className="py-3 px-4 font-semibold">Contact Phone</th>
                 <th className="py-3 px-4 font-semibold">Registered On</th>
+                <th className="py-3 px-4 font-semibold">Status</th>
                 <th className="py-3 px-4 font-semibold">Actions</th>
               </tr>
             </thead>
@@ -177,6 +181,12 @@ export const UserManagement: React.FC = () => {
                     <td className="py-3.5 px-4 text-slate-400">{u.phone || '—'}</td>
                     <td className="py-3.5 px-4 text-slate-400">
                       {new Date(u.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${u.status === 'INACTIVE' ? 'bg-red-950 text-red-300 border-red-800/60' : 'bg-emerald-950 text-emerald-300 border-emerald-800/60'}`}>
+                        {u.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE'}
+                      </span>
+                      {u.lastLoginAt && <div className="text-[10px] text-slate-500 mt-1">Login: {new Date(u.lastLoginAt).toLocaleDateString()}</div>}
                     </td>
                     <td className="py-3.5 px-4">
                       {isAdmin && (
@@ -330,6 +340,18 @@ export const UserManagement: React.FC = () => {
                   placeholder="Company / Organization"
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
                 />
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Account Status</label>
+                <select
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value as 'ACTIVE' | 'INACTIVE')}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                >
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="INACTIVE">INACTIVE</option>
+                </select>
               </div>
 
               <div className="flex justify-end space-x-2 pt-2">

@@ -7,6 +7,10 @@ export interface User {
   role: Role;
   phone?: string;
   companyName?: string;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  status?: 'ACTIVE' | 'INACTIVE' | string;
+  lastLoginAt?: string | null;
   createdAt: string;
 }
 

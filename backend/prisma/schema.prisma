@@ -23,6 +23,10 @@ model User {
   resetExpiresAt  DateTime?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+  emailVerified   Boolean        @default(false)
+  phoneVerified   Boolean        @default(false)
+  status          String         @default("ACTIVE") // ACTIVE, INACTIVE
+  lastLoginAt     DateTime?
 
   quotations      Quotation[]
   subscriptions   Subscription[]

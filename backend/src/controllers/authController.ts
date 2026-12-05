@@ -176,6 +176,20 @@ export const login = async (req: AuthenticatedRequest, res: Response): Promise<v
       });
       return;
     }
+
+    if (user.status === 'INACTIVE') {
+      res.status(403).json({
+        success: false,
+        message: 'Your account is inactive. Please contact support.',
+      });
+      return;
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
+
     const token = generateToken({
       userId: user.id,
       email: user.email,
@@ -195,6 +209,10 @@ export const login = async (req: AuthenticatedRequest, res: Response): Promise<v
         role: user.role,
         companyName: user.companyName,
         phone: user.phone,
+        emailVerified: user.emailVerified,
+        phoneVerified: user.phoneVerified,
+        status: user.status,
+        lastLoginAt: user.lastLoginAt,
       },
     });
   } catch (error: any) {
@@ -227,6 +245,10 @@ export const getMe = async (req: AuthenticatedRequest, res: Response): Promise<v
         role: true,
         companyName: true,
         phone: true,
+        emailVerified: true,
+        phoneVerified: true,
+        status: true,
+        lastLoginAt: true,
         createdAt: true,
       },
     });
@@ -459,6 +481,10 @@ export const listUsers = async (req: AuthenticatedRequest, res: Response): Promi
         phone: true,
         companyName: true,
         createdAt: true,
+        emailVerified: true,
+        phoneVerified: true,
+        status: true,
+        lastLoginAt: true,
         _count: {
           select: {
             subscriptions: true,
@@ -484,10 +510,20 @@ export const updateUser = async (req: AuthenticatedRequest, res: Response): Prom
     }
 
     const id = String(req.params.id);
-    const { name, phone, companyName } = req.body || {};
+    const { name, phone, companyName, status } = req.body || {};
 
     if (name !== undefined && !String(name).trim()) {
       res.status(400).json({ success: false, message: 'Name cannot be empty.' });
+      return;
+    }
+
+    if (status !== undefined && !['ACTIVE', 'INACTIVE'].includes(String(status))) {
+      res.status(400).json({ success: false, message: 'Status must be ACTIVE or INACTIVE.' });
+      return;
+    }
+
+    if (status === 'INACTIVE' && id === req.user?.userId) {
+      res.status(400).json({ success: false, message: 'You cannot deactivate your own account.' });
       return;
     }
 
@@ -497,6 +533,7 @@ export const updateUser = async (req: AuthenticatedRequest, res: Response): Prom
         name: name !== undefined ? String(name).trim() : undefined,
         phone: phone !== undefined ? (phone ? String(phone).trim() : null) : undefined,
         companyName: companyName !== undefined ? (companyName ? String(companyName).trim() : null) : undefined,
+        status: status !== undefined ? String(status) : undefined,
       },
       select: {
         id: true,
@@ -505,6 +542,10 @@ export const updateUser = async (req: AuthenticatedRequest, res: Response): Prom
         role: true,
         phone: true,
         companyName: true,
+        emailVerified: true,
+        phoneVerified: true,
+        status: true,
+        lastLoginAt: true,
         createdAt: true,
       },
     });
