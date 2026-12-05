@@ -90,7 +90,7 @@ export const AdminDashboard: React.FC<{ onNavigateTab?: (tab: string) => void }>
         <div>
           <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 text-[11px] font-semibold mb-2">
             <Sparkles className="w-3 h-3 text-purple-400" />
-            <span>Brightloop Realtime Telemetry</span>
+            <span>VANTORA Realtime Telemetry</span>
           </div>
           <h2 className="text-2xl font-bold text-white tracking-tight">Recurring Revenue & Operations Center</h2>
           <p className="text-xs text-slate-400 mt-1">

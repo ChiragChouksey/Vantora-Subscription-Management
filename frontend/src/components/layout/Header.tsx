@@ -61,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onRefresh }) => {
       case 'customer-profile':
         return 'Organization Account Profile';
       default:
-        return 'Brightloop Subscription Management';
+        return 'VANTORA Subscription Management';
     }
   };
 
@@ -71,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onRefresh }) => {
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">{getTitle()}</h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Brightloop Cloud • Logged in as <span className="text-purple-400 font-semibold">{user?.email}</span>
+            VANTORA Cloud • Logged in as <span className="text-purple-400 font-semibold">{user?.email}</span>
           </p>
         </div>
 

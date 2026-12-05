@@ -18,7 +18,7 @@ export const ProductList: React.FC = () => {
   const [type, setType] = useState('SOFTWARE');
   const [salesPrice, setSalesPrice] = useState('');
   const [costPrice, setCostPrice] = useState('');
-  const [brand, setBrand] = useState('Brightloop');
+  const [brand, setBrand] = useState('VANTORA');
   const [notes, setNotes] = useState('');
   const [variantName, setVariantName] = useState('');
   const [variantAdjustment, setVariantAdjustment] = useState('');
@@ -225,7 +225,7 @@ export const ProductList: React.FC = () => {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Brightloop Analytics Suite"
+                  placeholder="e.g. VANTORA Analytics Suite"
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-purple-500"
                 />
               </div>
@@ -251,7 +251,7 @@ export const ProductList: React.FC = () => {
                     onChange={(e) => handleBrandChange(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-purple-500"
                   >
-                    <option value="Brightloop">Brightloop (Native)</option>
+                    <option value="VANTORA">VANTORA (Native)</option>
                     <option value="Odoo">Odoo (Adds ₹560 per PDF spec)</option>
                     <option value="ThirdParty">ThirdParty</option>
                   </select>

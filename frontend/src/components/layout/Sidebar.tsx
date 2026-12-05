@@ -71,7 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab }) =
           </div>
           <div>
             <h1 className="font-bold text-base tracking-tight text-white flex items-center gap-1.5">
-              Brightloop <span className="text-xs px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-mono">2026</span>
+              VANTORA <span className="text-xs px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-mono">2026</span>
             </h1>
             <p className="text-xs text-slate-400">Subscription Engine</p>
           </div>

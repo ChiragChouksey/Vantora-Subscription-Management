@@ -89,7 +89,7 @@ export const CustomerPortal: React.FC = () => {
           key: orderRes.keyId,
           amount: orderRes.amountInPaise,
           currency: 'INR',
-          name: 'Brightloop Software',
+          name: 'VANTORA Software',
           description: `Settlement for Invoice ${invoice.invoiceNumber}`,
           order_id: orderRes.orderId,
           prefill: {

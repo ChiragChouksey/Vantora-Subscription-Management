@@ -61,7 +61,7 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
               <Zap className="h-6 w-6 text-cyan-400 fill-cyan-400/20" />
             </div>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Join Brightloop</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Join VANTORA</h1>
           <p className="text-sm text-slate-400 mt-1">Setup your enterprise customer subscription portal</p>
         </div>
 

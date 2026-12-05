@@ -6,6 +6,7 @@ import { Login } from './pages/auth/Login';
 import { Register } from './pages/auth/Register';
 import { ForgotPassword } from './pages/auth/ForgotPassword';
 import { ResetPassword } from './pages/auth/ResetPassword';
+import { Landing } from './pages/landing/Landing';
 import { AdminDashboard } from './pages/dashboard/AdminDashboard';
 import { CustomerPortal } from './pages/dashboard/CustomerPortal';
 import { ProductList } from './pages/products/ProductList';
@@ -21,8 +22,8 @@ import { UserManagement } from './pages/users/UserManagement';
 export const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
   const [authView, setAuthView] = useState<
-    'portal-select' | 'login' | 'customer-login' | 'staff-login' | 'admin-login' | 'register' | 'forgot-password' | 'reset-password'
-  >('portal-select');
+    'landing' | 'portal-select' | 'login' | 'customer-login' | 'staff-login' | 'admin-login' | 'register' | 'forgot-password' | 'reset-password'
+  >('landing');
   const [resetToken, setResetToken] = useState<string>('');
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -50,11 +51,20 @@ export const AppContent: React.FC = () => {
 
   // Unauthenticated auth screens
   if (!user) {
+    if (authView === 'landing') {
+      return (
+        <Landing
+          onGetStarted={() => setAuthView('register')}
+          onSignIn={() => setAuthView('portal-select')}
+        />
+      );
+    }
+
     if (authView === 'portal-select' || authView === 'login') {
       return (
         <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4">
           <h1 className="text-3xl font-bold text-white mb-3">
-            Brightloop Software
+            VANTORA
           </h1>
 
           <p className="text-slate-400 mb-10">
@@ -65,7 +75,7 @@ export const AppContent: React.FC = () => {
             {[
               { role: 'CUSTOMER', title: 'Customer Portal', description: 'Manage subscriptions and invoices.', view: 'customer-login' },
               { role: 'STAFF', title: 'Staff Portal', description: 'Access assigned business operations.', view: 'staff-login' },
-              { role: 'ADMIN', title: 'Admin Portal', description: 'Manage the Brightloop platform.', view: 'admin-login' }
+              { role: 'ADMIN', title: 'Admin Portal', description: 'Manage the VANTORA platform.', view: 'admin-login' }
             ].map((item) => (
               <button
                 key={item.role}

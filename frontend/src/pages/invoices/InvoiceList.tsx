@@ -267,7 +267,7 @@ export const InvoiceList: React.FC = () => {
                   <span>Tax Invoice</span>
                   <span className="font-mono text-purple-400">#{selectedInvoice.invoiceNumber}</span>
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">Brightloop Software Technologies Pvt Ltd</p>
+                <p className="text-xs text-slate-400 mt-1">VANTORA Software Technologies Pvt Ltd</p>
               </div>
               <div className="flex items-center space-x-2">
                 <button

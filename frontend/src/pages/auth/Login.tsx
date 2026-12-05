@@ -44,7 +44,7 @@ export const Login: React.FC<LoginProps> = ({ onNavigate, portal }) => {
               <Zap className="h-6 w-6 text-cyan-400 fill-cyan-400/20" />
             </div>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Brightloop Software</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-white">VANTORA Software</h1>
           <p className="text-sm text-slate-400 mt-1">Enterprise Subscription & Recurring Billing</p>
         </div>
 

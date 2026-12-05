@@ -173,7 +173,7 @@ export const UserManagement: React.FC = () => {
                         {u.role}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-medium">{u.companyName || 'Brightloop Internal'}</td>
+                    <td className="py-3.5 px-4 font-medium">{u.companyName || 'VANTORA Internal'}</td>
                     <td className="py-3.5 px-4 text-slate-400">{u.phone || '—'}</td>
                     <td className="py-3.5 px-4 text-slate-400">
                       {new Date(u.createdAt).toLocaleDateString()}
@@ -233,7 +233,7 @@ export const UserManagement: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="chirah@brightloop.io"
+                  placeholder="chirah@vantora.io"
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
                 />
               </div>
