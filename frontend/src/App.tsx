@@ -7,6 +7,8 @@ import { Register } from './pages/auth/Register';
 import { ForgotPassword } from './pages/auth/ForgotPassword';
 import { ResetPassword } from './pages/auth/ResetPassword';
 import { Landing } from './pages/landing/Landing';
+import { ThemeToggle } from './components/ThemeToggle';
+import { SceneBackground } from './components/SceneBackground';
 import { AdminDashboard } from './pages/dashboard/AdminDashboard';
 import { CustomerPortal } from './pages/dashboard/CustomerPortal';
 import { ProductList } from './pages/products/ProductList';
@@ -18,6 +20,18 @@ import { TaxDiscountManagement } from './pages/taxes/TaxDiscountManagement';
 import { PaymentList } from './pages/payments/PaymentList';
 import { FinancialReports } from './pages/reports/FinancialReports';
 import { UserManagement } from './pages/users/UserManagement';
+
+const AuthBackdrop: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="relative min-h-screen overflow-hidden">
+    <div className="fixed inset-0 pointer-events-none">
+      <SceneBackground />
+    </div>
+    <div className="fixed top-4 right-4 z-50">
+      <ThemeToggle />
+    </div>
+    <div className="relative z-10 min-h-screen">{children}</div>
+  </div>
+);
 
 export const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
@@ -62,7 +76,8 @@ export const AppContent: React.FC = () => {
 
     if (authView === 'portal-select' || authView === 'login') {
       return (
-        <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4">
+        <AuthBackdrop>
+        <div className="min-h-screen bg-transparent flex flex-col items-center justify-center px-4">
           <h1 className="text-3xl font-bold text-white mb-3">
             VANTORA
           </h1>
@@ -95,49 +110,58 @@ export const AppContent: React.FC = () => {
             ))}
           </div>
         </div>
+        </AuthBackdrop>
       );
     }
 
     if (authView === 'register') {
-      return <Register onNavigate={(v) => setAuthView(v as any)} />;
+      return <AuthBackdrop><Register onNavigate={(v) => setAuthView(v as any)} /></AuthBackdrop>;
     }
     if (authView === 'forgot-password') {
       return (
+        <AuthBackdrop>
         <ForgotPassword
           onNavigate={(v, token) => {
             if (token) setResetToken(token);
             setAuthView(v as any);
           }}
         />
+        </AuthBackdrop>
       );
     }
     if (authView === 'reset-password') {
-      return <ResetPassword token={resetToken} onNavigate={(v) => setAuthView(v as any)} />;
+      return <AuthBackdrop><ResetPassword token={resetToken} onNavigate={(v) => setAuthView(v as any)} /></AuthBackdrop>;
     }
     if (authView === 'customer-login') {
       return (
+        <AuthBackdrop>
         <Login
           portal="CUSTOMER"
           onNavigate={(v) => setAuthView(v as any)}
         />
+        </AuthBackdrop>
       );
     }
 
     if (authView === 'staff-login') {
       return (
+        <AuthBackdrop>
         <Login
           portal="STAFF"
           onNavigate={(v) => setAuthView(v as any)}
         />
+        </AuthBackdrop>
       );
     }
 
     if (authView === 'admin-login') {
       return (
+        <AuthBackdrop>
         <Login
           portal="ADMIN"
           onNavigate={(v) => setAuthView(v as any)}
         />
+        </AuthBackdrop>
       );
     }
 

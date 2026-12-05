@@ -41,7 +41,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({ token, onNavigate 
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
+    <div className="min-h-screen bg-transparent flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold tracking-tight text-white">Create New Password</h1>
