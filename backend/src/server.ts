@@ -30,6 +30,8 @@ const allowedOrigins = [
     .filter(Boolean),
   'http://localhost:5173',
   'http://localhost:3000',
+  'https://vantora-subscription-management-phi.vercel.app',
+  'https://vantora-subscription-management.vercel.app',
 ].filter(Boolean) as string[];
 
 app.use(
