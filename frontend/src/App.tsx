@@ -8,6 +8,7 @@ import { ForgotPassword } from './pages/auth/ForgotPassword';
 import { ResetPassword } from './pages/auth/ResetPassword';
 import { Landing } from './pages/landing/Landing';
 import { Contact } from './pages/marketing/Contact';
+import { SitePage, SitePageKey } from './pages/marketing/SitePages';
 import { ContactInquiries } from './pages/admin/ContactInquiries';
 import { ThemeToggle } from './components/ThemeToggle';
 import { SceneBackground } from './components/SceneBackground';
@@ -38,7 +39,7 @@ const AuthBackdrop: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 export const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
   const [authView, setAuthView] = useState<
-    'landing' | 'portal-select' | 'login' | 'customer-login' | 'staff-login' | 'admin-login' | 'register' | 'forgot-password' | 'reset-password' | 'contact'
+    'landing' | 'portal-select' | 'login' | 'customer-login' | 'staff-login' | 'admin-login' | 'register' | 'forgot-password' | 'reset-password' | 'contact' | SitePageKey
   >('landing');
   const [resetToken, setResetToken] = useState<string>('');
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
@@ -73,6 +74,7 @@ export const AppContent: React.FC = () => {
           onGetStarted={() => setAuthView('register')}
           onSignIn={() => setAuthView('portal-select')}
           onContact={() => setAuthView('contact')}
+          onPage={(p) => setAuthView(p)}
         />
       );
     }
@@ -119,6 +121,17 @@ export const AppContent: React.FC = () => {
 
     if (authView === 'contact') {
       return <Contact onBack={() => setAuthView('landing')} />;
+    }
+    if (['about', 'features', 'solutions', 'pricing', 'why'].includes(authView)) {
+      return (
+        <SitePage
+          page={authView as SitePageKey}
+          onBack={() => setAuthView('landing')}
+          onGetStarted={() => setAuthView('register')}
+          onSignIn={() => setAuthView('portal-select')}
+          onContact={() => setAuthView('contact')}
+        />
+      );
     }
     if (authView === 'register') {
       return <AuthBackdrop><Register onNavigate={(v) => setAuthView(v as any)} /></AuthBackdrop>;

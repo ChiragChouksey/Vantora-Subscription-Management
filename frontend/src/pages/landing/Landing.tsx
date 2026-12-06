@@ -7,6 +7,7 @@ interface LandingProps {
   onGetStarted: () => void;
   onSignIn: () => void;
   onContact: () => void;
+  onPage: (page: 'about' | 'features' | 'solutions' | 'pricing' | 'why') => void;
 }
 
 const features = [
@@ -28,7 +29,7 @@ const steps = [
   { title: 'Grow revenue', desc: 'Track collections, reduce churn and understand what drives growth.' },
 ];
 
-export const Landing: React.FC<LandingProps> = ({ onGetStarted, onSignIn, onContact }) => {
+export const Landing: React.FC<LandingProps> = ({ onGetStarted, onSignIn, onContact, onPage }) => {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-slate-950/80 backdrop-blur">
@@ -40,10 +41,12 @@ export const Landing: React.FC<LandingProps> = ({ onGetStarted, onSignIn, onCont
               <div className="text-[10px] text-slate-400 -mt-1">Simplify. Automate. Grow.</div>
             </div>
           </div>
-          <nav className="hidden md:flex items-center gap-7 text-sm text-slate-300">
-            <a href="#features" className="hover:text-white">Features</a>
-            <a href="#how" className="hover:text-white">How it works</a>
-            <a href="#why" className="hover:text-white">Why VANTORA</a>
+          <nav className="hidden md:flex items-center gap-6 text-sm text-slate-300">
+            <button onClick={() => onPage('about')} className="hover:text-white">About</button>
+            <button onClick={() => onPage('features')} className="hover:text-white">Features</button>
+            <button onClick={() => onPage('solutions')} className="hover:text-white">Solutions</button>
+            <button onClick={() => onPage('pricing')} className="hover:text-white">Pricing</button>
+            <button onClick={() => onPage('why')} className="hover:text-white">Why Vantora</button>
             <button onClick={onContact} className="hover:text-white">Contact</button>
           </nav>
           <div className="flex items-center gap-3">
