@@ -48,6 +48,15 @@ export const api = {
   getUsers: (role?: string) => request(`/auth/users${role ? `?role=${role}` : ''}`),
   updateUser: (id: string, data: any) => request(`/auth/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
+  // Contact inquiries (public submit; admin management)
+  submitContact: (data: any) => request('/contact', { method: 'POST', body: JSON.stringify(data) }),
+  getContactInquiries: (params?: any) => {
+    const q = new URLSearchParams(params).toString();
+    return request(`/contact/inquiries${q ? `?${q}` : ''}`);
+  },
+  getContactInquiry: (id: string) => request(`/contact/inquiries/${id}`),
+  updateContactInquiry: (id: string, data: any) => request(`/contact/inquiries/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+
   // Products
   getProducts: (params?: any) => {
     const q = new URLSearchParams(params).toString();

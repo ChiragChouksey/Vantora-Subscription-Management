@@ -323,3 +323,25 @@ model Payment {
   @@index([customerId])
   @@index([status])
 }
+
+model ContactInquiry {
+  id            String    @id @default(uuid())
+  referenceId   String    @unique
+  name          String
+  email         String
+  phone         String?
+  companyName   String?
+  inquiryType   String
+  subject       String
+  message       String
+  status        String    @default("NEW") // NEW, IN_PROGRESS, RESOLVED, ARCHIVED
+  internalNotes String?
+  resolvedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status])
+  @@index([email])
+  @@index([inquiryType])
+  @@index([createdAt])
+}

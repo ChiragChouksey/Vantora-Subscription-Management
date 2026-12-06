@@ -6,6 +6,7 @@ import { SceneBackground } from '../../components/SceneBackground';
 interface LandingProps {
   onGetStarted: () => void;
   onSignIn: () => void;
+  onContact: () => void;
 }
 
 const features = [
@@ -27,7 +28,7 @@ const steps = [
   { title: 'Grow revenue', desc: 'Track collections, reduce churn and understand what drives growth.' },
 ];
 
-export const Landing: React.FC<LandingProps> = ({ onGetStarted, onSignIn }) => {
+export const Landing: React.FC<LandingProps> = ({ onGetStarted, onSignIn, onContact }) => {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-slate-950/80 backdrop-blur">
@@ -43,7 +44,7 @@ export const Landing: React.FC<LandingProps> = ({ onGetStarted, onSignIn }) => {
             <a href="#features" className="hover:text-white">Features</a>
             <a href="#how" className="hover:text-white">How it works</a>
             <a href="#why" className="hover:text-white">Why VANTORA</a>
-            <a href="#contact" className="hover:text-white">Contact</a>
+            <button onClick={onContact} className="hover:text-white">Contact</button>
           </nav>
           <div className="flex items-center gap-3">
             <ThemeToggle />
@@ -172,6 +173,13 @@ export const Landing: React.FC<LandingProps> = ({ onGetStarted, onSignIn }) => {
             <span className="font-semibold text-slate-200">VANTORA</span>
           </div>
           <div>Simplify. Automate. Grow.</div>
+          <div className="flex flex-col sm:flex-row items-center gap-3">
+            <a href="mailto:chiragchouksey0809@gmail.com" className="hover:text-white transition">chiragchouksey0809@gmail.com</a>
+            <span className="hidden sm:inline text-slate-600">•</span>
+            <a href="tel:+919665267463" className="hover:text-white transition">+91 9665267463</a>
+            <span className="hidden sm:inline text-slate-600">•</span>
+            <span>Pune, India</span>
+          </div>
           <div>© {new Date().getFullYear()} VANTORA. All rights reserved.</div>
         </div>
       </footer>

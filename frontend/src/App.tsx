@@ -7,6 +7,8 @@ import { Register } from './pages/auth/Register';
 import { ForgotPassword } from './pages/auth/ForgotPassword';
 import { ResetPassword } from './pages/auth/ResetPassword';
 import { Landing } from './pages/landing/Landing';
+import { Contact } from './pages/marketing/Contact';
+import { ContactInquiries } from './pages/admin/ContactInquiries';
 import { ThemeToggle } from './components/ThemeToggle';
 import { SceneBackground } from './components/SceneBackground';
 import { AdminDashboard } from './pages/dashboard/AdminDashboard';
@@ -36,7 +38,7 @@ const AuthBackdrop: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 export const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
   const [authView, setAuthView] = useState<
-    'landing' | 'portal-select' | 'login' | 'customer-login' | 'staff-login' | 'admin-login' | 'register' | 'forgot-password' | 'reset-password'
+    'landing' | 'portal-select' | 'login' | 'customer-login' | 'staff-login' | 'admin-login' | 'register' | 'forgot-password' | 'reset-password' | 'contact'
   >('landing');
   const [resetToken, setResetToken] = useState<string>('');
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
@@ -70,6 +72,7 @@ export const AppContent: React.FC = () => {
         <Landing
           onGetStarted={() => setAuthView('register')}
           onSignIn={() => setAuthView('portal-select')}
+          onContact={() => setAuthView('contact')}
         />
       );
     }
@@ -114,6 +117,9 @@ export const AppContent: React.FC = () => {
       );
     }
 
+    if (authView === 'contact') {
+      return <Contact onBack={() => setAuthView('landing')} />;
+    }
     if (authView === 'register') {
       return <AuthBackdrop><Register onNavigate={(v) => setAuthView(v as any)} /></AuthBackdrop>;
     }
@@ -193,6 +199,8 @@ export const AppContent: React.FC = () => {
         return <FinancialReports />;
       case 'users':
         return <UserManagement />;
+      case 'contact-inquiries':
+        return <ContactInquiries />;
       case 'customer-portal':
       case 'customer-invoices':
         return <CustomerPortal />;

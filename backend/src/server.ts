@@ -12,6 +12,7 @@ import taxRoutes from './routes/taxRoutes.js';
 import discountRoutes from './routes/discountRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import contactRoutes from './routes/contactRoutes.js';
 import { startBillingScheduler } from './jobs/billingScheduler.js';
 
 const app = express();
@@ -124,6 +125,7 @@ app.use('/api/taxes', taxRoutes);
 app.use('/api/discounts', discountRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/contact', contactRoutes);
 
 // Global Error Handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
