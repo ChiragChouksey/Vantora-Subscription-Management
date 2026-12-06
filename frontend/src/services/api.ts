@@ -59,6 +59,22 @@ export const api = {
   getContactInquiry: (id: string) => request(`/contact/inquiries/${id}`),
   updateContactInquiry: (id: string, data: any) => request(`/contact/inquiries/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
 
+  // Self-service profile
+  updateProfile: (data: any) => request('/auth/profile', { method: 'PUT', body: JSON.stringify(data) }),
+  changePassword: (data: any) => request('/auth/change-password', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Support tickets
+  createTicket: (data: any) => request('/support/tickets', { method: 'POST', body: JSON.stringify(data) }),
+  getTickets: () => request('/support/tickets'),
+  getTicket: (id: string) => request(`/support/tickets/${id}`),
+  replyTicket: (id: string, data: any) => request(`/support/tickets/${id}/replies`, { method: 'POST', body: JSON.stringify(data) }),
+  updateTicketStatus: (id: string, status: string) => request(`/support/tickets/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+
+  // Notifications
+  getNotifications: (unread?: boolean) => request(`/notifications${unread ? '?unread=true' : ''}`),
+  markNotificationRead: (id: string) => request(`/notifications/${id}/read`, { method: 'PATCH' }),
+  markAllNotificationsRead: () => request('/notifications/read-all', { method: 'PATCH' }),
+
   // Products
   getProducts: (params?: any) => {
     const q = new URLSearchParams(params).toString();

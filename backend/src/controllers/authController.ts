@@ -559,3 +559,61 @@ export const updateUser = async (req: AuthenticatedRequest, res: Response): Prom
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+export const updateOwnProfile = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const { name, phone, companyName } = req.body || {};
+    const data: any = {};
+    if (name !== undefined) {
+      const n = String(name).trim();
+      if (!n || n.length > 120) {
+        res.status(400).json({ success: false, message: 'Name is required (max 120 characters).' });
+        return;
+      }
+      data.name = n;
+    }
+    if (phone !== undefined) data.phone = phone ? String(phone).trim().slice(0, 30) : null;
+    if (companyName !== undefined) data.companyName = companyName ? String(companyName).trim().slice(0, 160) : null;
+
+    const user = await prisma.user.update({
+      where: { id: req.user!.userId },
+      data,
+      select: { id: true, name: true, email: true, phone: true, companyName: true, emailVerified: true, phoneVerified: true, status: true, lastLoginAt: true, createdAt: true },
+    });
+    res.json({ success: true, message: 'Profile updated.', user });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const changeOwnPassword = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (!currentPassword || !newPassword) {
+      res.status(400).json({ success: false, message: 'Current and new password are required.' });
+      return;
+    }
+    const check = validatePassword(newPassword);
+    if (!check.valid) {
+      res.status(400).json({ success: false, message: check.reason });
+      return;
+    }
+    const user = await prisma.user.findUnique({ where: { id: req.user!.userId } });
+    if (!user) {
+      res.status(404).json({ success: false, message: 'User not found.' });
+      return;
+    }
+    const match = await bcrypt.compare(String(currentPassword), user.passwordHash);
+    if (!match) {
+      res.status(401).json({ success: false, message: 'Current password is incorrect.' });
+      return;
+    }
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await bcrypt.hash(String(newPassword), 10) },
+    });
+    res.json({ success: true, message: 'Password changed successfully.' });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

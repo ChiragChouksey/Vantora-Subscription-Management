@@ -23,6 +23,13 @@ import { TaxDiscountManagement } from './pages/taxes/TaxDiscountManagement';
 import { PaymentList } from './pages/payments/PaymentList';
 import { FinancialReports } from './pages/reports/FinancialReports';
 import { UserManagement } from './pages/users/UserManagement';
+import { CustomerDashboard } from './pages/customer/CustomerDashboard';
+import { ExplorePlans } from './pages/customer/ExplorePlans';
+import { MySubscriptions } from './pages/customer/MySubscriptions';
+import { Billing } from './pages/customer/Billing';
+import { Support } from './pages/customer/Support';
+import { Notifications } from './pages/customer/Notifications';
+import { ProfileSettings } from './pages/customer/ProfileSettings';
 
 const AuthBackdrop: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="relative min-h-screen overflow-hidden">
@@ -215,8 +222,19 @@ export const AppContent: React.FC = () => {
       case 'contact-inquiries':
         return <ContactInquiries />;
       case 'customer-portal':
+        return <CustomerDashboard onNavigateTab={setCurrentTab} />;
+      case 'customer-plans':
+        return <ExplorePlans />;
+      case 'customer-subscriptions':
+        return <MySubscriptions />;
       case 'customer-invoices':
-        return <CustomerPortal />;
+        return <Billing />;
+      case 'customer-support':
+        return <Support />;
+      case 'customer-notifications':
+        return <Notifications />;
+      case 'customer-profile':
+        return <ProfileSettings />;
       case 'customer-profile':
         return (
           <div className="p-8 max-w-3xl mx-auto space-y-6">

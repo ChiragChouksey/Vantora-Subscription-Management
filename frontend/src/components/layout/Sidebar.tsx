@@ -17,6 +17,7 @@ import {
   User as UserIcon,
   Zap,
   Mail,
+  Bell,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -55,9 +56,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab }) =
           ]),
       ]
       : [
-        { id: 'customer-portal', label: 'My Subscriptions', icon: Repeat },
-        { id: 'customer-invoices', label: 'My Invoices & Receipts', icon: Receipt },
-        { id: 'customer-profile', label: 'My Company Profile', icon: UserIcon },
+        { id: 'customer-portal', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'customer-plans', label: 'Explore Plans', icon: Zap },
+        { id: 'customer-subscriptions', label: 'My Subscriptions', icon: Repeat },
+        { id: 'customer-invoices', label: 'Billing & Invoices', icon: Receipt },
+        { id: 'customer-support', label: 'Help & Support', icon: Mail },
+        { id: 'customer-notifications', label: 'Notifications', icon: Bell },
+        { id: 'customer-profile', label: 'Profile & Settings', icon: UserIcon },
       ]),
   ];
 
