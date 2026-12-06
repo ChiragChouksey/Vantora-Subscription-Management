@@ -78,7 +78,7 @@ const AUTH_WINDOW_MS = 15 * 60 * 1000;
 const AUTH_MAX_ATTEMPTS = Number(process.env.AUTH_RATE_LIMIT_MAX) || 20;
 
 app.use('/api/auth', (req, res, next) => {
-  const sensitivePaths = ['/login', '/register', '/forgot-password', '/reset-password'];
+  const sensitivePaths = ['/login', '/register', '/forgot-password', '/reset-password', '/otp/request'];
   if (!sensitivePaths.includes(req.path)) {
     next();
     return;

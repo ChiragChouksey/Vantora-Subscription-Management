@@ -345,3 +345,18 @@ model ContactInquiry {
   @@index([inquiryType])
   @@index([createdAt])
 }
+
+model OtpToken {
+  id          String    @id @default(uuid())
+  phone       String
+  email       String?
+  purpose     String    @default("PHONE_VERIFY") // PHONE_VERIFY, LOGIN
+  codeHash    String
+  expiresAt   DateTime
+  attempts    Int       @default(0)
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([phone, purpose])
+  @@index([expiresAt])
+}

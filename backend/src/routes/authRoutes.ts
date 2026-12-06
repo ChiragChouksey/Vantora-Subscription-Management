@@ -10,6 +10,7 @@ import {
   updateUser,
 } from '../controllers/authController.js';
 import { authenticate, requireAdmin, requireStaffOrAdmin } from '../middlewares/auth.js';
+import { requestOtp, verifyOtp } from '../controllers/otpController.js';
 
 const router = Router();
 
@@ -17,6 +18,8 @@ router.post('/register', register);
 router.post('/login', login);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
+router.post('/otp/request', requestOtp);
+router.post('/otp/verify', verifyOtp);
 router.get('/me', authenticate, getMe);
 
 // Admin-only route to create staff accounts (as required by PDF)
