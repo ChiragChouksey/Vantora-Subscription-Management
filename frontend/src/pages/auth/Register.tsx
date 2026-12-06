@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Zap, Lock, Mail, User, Building, Phone, Check, X, ArrowRight, AlertCircle } from 'lucide-react';
+import { OtpVerify } from '../../components/OtpVerify';
 
 interface RegisterProps {
   onNavigate: (view: string) => void;
@@ -16,6 +17,7 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [otpStep, setOtpStep] = useState(false);
 
   // Live validation checks from PDF specifications
   const hasLength = password.length > 8;
@@ -42,7 +44,11 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
         phone: phone || undefined,
         companyName: companyName || undefined,
       });
-      onNavigate('customer-login');
+      if (phone.trim()) {
+        setOtpStep(true);
+      } else {
+        onNavigate('customer-login');
+      }
     } catch (err: any) {
       setError(err.message || 'Registration failed.');
     } finally {
@@ -66,6 +72,15 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
         </div>
 
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-7 shadow-2xl backdrop-blur-xl">
+          {otpStep ? (
+            <OtpVerify
+              phone={phone}
+              email={email}
+              onVerified={() => onNavigate('customer-login')}
+              onSkip={() => onNavigate('customer-login')}
+            />
+          ) : (
+          <>
           <h2 className="text-lg font-semibold text-white mb-1">Create Customer Account</h2>
           <p className="text-xs text-slate-400 mb-6">Manage all your company subscriptions & invoices in one place</p>
 
@@ -220,6 +235,8 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
+          </>
+          )}
         </div>
 
         <div className="text-center mt-6">
